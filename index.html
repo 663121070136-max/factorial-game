@@ -1,0 +1,2360 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Factorial Master Live - ระบบสอบแฟกทอเรียลออนไลน์ควบคุมโดยครู</title>
+
+  <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #ecfdf5 100%);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-math { font-family: 'JetBrains Mono', monospace; }
+
+    /* Stacked Math Fractions */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      margin: 0 0.25rem;
+    }
+    .math-frac > .num { border-bottom: 3px solid currentColor; padding: 0 0.45rem 0.18rem; }
+    .math-frac > .den { padding: 0.18rem 0.45rem 0; }
+
+    .math-frac-sm {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-size: 0.88em;
+      margin: 0 0.15rem;
+    }
+    .math-frac-sm > .num { border-bottom: 1.5px solid currentColor; padding: 0 0.25rem 0.08rem; }
+    .math-frac-sm > .den { padding: 0.08rem 0.25rem 0; }
+
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      touch-action: manipulation;
+    }
+    .btn-game:active:not(:disabled) { transform: translateY(2px) scale(0.985); }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.24s ease-out forwards; }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .timer-urgent { animation: pulseUrgent 0.65s infinite; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <button id="brand-logo-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-800 text-white font-math font-extrabold text-lg flex items-center justify-center shadow-md shadow-brand-600/25 group-hover:scale-105 transition-transform">
+          n!
+        </div>
+        <div>
+          <div class="font-bold text-base sm:text-lg leading-tight text-slate-900">Factorial Master Live</div>
+          <div id="conn-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 mt-0.5">
+            <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="conn-text">กำลังเชื่อมต่อ...</span>
+          </div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1.5 flex-wrap">
+        <button id="nav-share-btn" type="button" class="btn-game px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition-colors flex items-center gap-1">
+          <span>📤</span>
+          <span>แชร์เกม</span>
+        </button>
+        <button id="sound-toggle-btn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">เปิดเสียง</span>
+        </button>
+        <button id="nav-summary-btn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+          📊 สรุปผลสอบ
+        </button>
+        <button id="nav-admin-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-colors">
+          🔐 ผู้ดูแลระบบ (ครู)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- ==================== SCREEN 1: LANDING PAGE ==================== -->
+    <section id="screen-home" class="space-y-6 animate-pop">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-indigo-700 to-slate-900 text-white p-6 sm:p-10 shadow-xl shadow-brand-900/20">
+        <div class="absolute -right-12 -top-12 w-60 h-60 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-12 w-52 h-52 rounded-full bg-brand-400/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 text-xs sm:text-sm font-semibold backdrop-blur-sm border border-white/15">
+            ✨ ระบบสอบวัดความรู้คณิตศาสตร์ออนไลน์สดในห้องเรียน
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Factorial Master Live
+          </h1>
+          <p class="text-indigo-100 text-sm sm:text-lg font-body leading-relaxed">
+            ระบบสอบแฟกทอเรียลควบคุมโดยครูแบบเรียลไทม์ นักเรียนใส่ชื่อเข้าห้องรอ ครูสั่งเริ่มพร้อมกัน นับเวลาถอยหลัง เฉลยสีเขียว-สีแดงชัดเจน และสรุป 4 อันดับแรกเมื่อจบการสอบ
+          </p>
+
+          <!-- Auto-detected active room banner -->
+          <div id="home-active-room-banner" class="hidden rounded-2xl bg-emerald-500/20 border border-emerald-300/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm font-bold text-emerald-100">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>พบห้องสอบที่เปิดอยู่พร้อมเข้าทันที! รหัสห้อง: <span id="home-active-room-code" class="font-math text-amber-300 text-base">------</span></span>
+            </div>
+            <span id="home-active-room-title" class="text-xs text-emerald-100/90 font-medium"></span>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <button id="home-join-exam-btn" type="button"
+              class="btn-game flex-1 py-4 px-7 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2.5">
+              <span>▶</span>
+              <span>เริ่มเล่น / เข้าห้องสอบ</span>
+            </button>
+            <button id="home-share-btn" type="button"
+              class="btn-game py-4 px-6 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2">
+              <span>📤</span>
+              <span>แชร์เกม</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: FULL EXAM SUMMARY PAGE ==================== -->
+    <section id="screen-summary" class="hidden space-y-6 animate-pop">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">📊 หน้าสรุปผลสอบทั้งหมด</h2>
+            <p id="summary-room-meta" class="text-sm text-slate-500 mt-0.5">แสดงรายชื่อผู้เข้าสอบทุกคนตั้งแต่อันดับ 1 ถึงคนสุดท้าย</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="summary-session-select" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-700 outline-none focus:border-brand-500">
+              <option value="latest">รอบสอบล่าสุด</option>
+            </select>
+            <button id="summary-back-home-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-sm">
+              🏠 กลับหน้าแรก
+            </button>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="relative max-w-md">
+          <input id="summary-search-input" type="text" placeholder="🔍 ค้นหาชื่อนักเรียน หรือห้องเรียน..."
+            class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-sm" />
+        </div>
+
+        <!-- Full Rankings Table (1st to Last) -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                <th class="py-3.5 px-4 text-center w-20">อันดับ</th>
+                <th class="py-3.5 px-4">ชื่อ - นามสกุล</th>
+                <th class="py-3.5 px-4">ห้องเรียน / เลขที่</th>
+                <th class="py-3.5 px-4 text-center">ถูก / ผิด</th>
+                <th class="py-3.5 px-4 text-center">ความถูกต้อง</th>
+                <th class="py-3.5 px-4 text-right">คะแนนรวม</th>
+              </tr>
+            </thead>
+            <tbody id="summary-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- My Personal Question Review -->
+      <div id="summary-my-review-card" class="hidden bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900">📝 ทบทวนข้อสอบและคำตอบของฉัน</h3>
+          <span id="summary-my-review-badge" class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">0 ข้อ</span>
+        </div>
+        <div id="summary-my-review-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: SOLO PRACTICE MODE ==================== -->
+    <section id="screen-practice" class="hidden space-y-5 animate-pop">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">🎯 โหมดฝึกซ้อมเดี่ยว</h2>
+            <p class="text-sm text-slate-500">เลือกเรื่องที่ต้องการฝึกฝนและทำโจทย์แฟกทอเรียลด้วยตนเองพร้อมเฉลยทันที</p>
+          </div>
+          <button id="practice-home-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            🏠 กลับหน้าแรก
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="practice-mode-tabs">
+          <button type="button" data-pmode="basic" class="pmode-btn py-3.5 px-4 rounded-2xl border-2 border-brand-600 bg-brand-50 text-brand-700 font-bold text-sm">1. ค่าแฟกทอเรียลพื้นฐาน (0!–8!)</button>
+          <button type="button" data-pmode="fraction" class="pmode-btn py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm">2. การตัดทอนเศษส่วน (n!/r!)</button>
+          <button type="button" data-pmode="equation" class="pmode-btn py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm">3. แก้สมการหาค่า n</button>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 rounded-2xl px-4 py-3 border border-slate-200 text-sm font-bold">
+          <span>ข้อที่ <span id="prac-q-num" class="font-math text-brand-700">1</span></span>
+          <span class="text-emerald-600">ถูก <span id="prac-correct" class="font-math">0</span></span>
+          <!-- Big Button to Full Summary Page -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="stu-goto-summary-btn" type="button"
+              class="btn-game w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-extrabold text-base sm:text-lg shadow-lg">
+              📊 ไปดูหน้าสรุปผลสอบทั้งหมด (ดูอันดับที่เหลือและรายละเอียด)
+            </button>
+            <button id="stu-share-score-btn" type="button"
+              class="btn-game w-full sm:w-auto px-6 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg">
+              📤 แชร์คะแนน
+            </button>
+            <button id="stu-finish-home-btn" type="button"
+              class="btn-game w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm sm:text-base">
+              🏠 กลับหน้าแรก
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: TEACHER ADMIN PANEL ==================== -->
+    <section id="screen-admin" class="hidden space-y-6 animate-pop">
+      <!-- Login Box (NO password or hint shown) -->
+      <div id="admin-login-box" class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand-700 to-slate-900 text-white text-3xl flex items-center justify-center shadow-lg">🔐</div>
+          <h2 class="text-2xl font-extrabold text-slate-900">เข้าสู่ระบบผู้ดูแล (ครู)</h2>
+          <p class="text-sm text-slate-500 font-body">กรอกรหัสผ่านผู้ดูแลระบบเพื่อควบคุมห้องสอบ สร้างข้อสอบ และดูรายงานคะแนน</p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-4" autocomplete="off">
+          <div>
+            <label for="admin-pwd-input" class="block text-sm font-bold text-slate-700 mb-1.5">รหัสผ่านผู้ดูแลระบบ</label>
+            <input id="admin-pwd-input" type="password" placeholder="กรอกรหัสผ่าน"
+              class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-slate-900 font-semibold" />
+            <p id="admin-login-err" class="hidden text-xs text-rose-600 font-bold mt-1.5">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+          </div>
+          <button type="submit" class="btn-game w-full py-3.5 rounded-2xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-base shadow-md">
+            เข้าสู่ระบบผู้ดูแล
+          </button>
+          <button type="button" id="admin-login-back-btn" class="btn-game w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            กลับหน้าแรก
+          </button>
+        </form>
+      </div>
+
+      <!-- Admin Dashboard (5 Tabs) -->
+      <div id="admin-dashboard-box" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🔐 แผงควบคุมสำหรับครูผู้สอน</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทุกหน้ามีคู่มือแนะนำและคำอธิบายหน้าที่ของแต่ละปุ่มกำกับไว้อย่างชัดเจน</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="admin-logout-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm">ออกจากระบบ</button>
+            <button id="admin-home-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">กลับหน้าแรก</button>
+          </div>
+        </div>
+
+        <!-- 5 Admin Tabs -->
+        <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" id="admin-tabs-bar">
+          <button type="button" data-tab="live" class="admin-tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-sm">🎬 ควบคุมห้องสอบสด</button>
+          <button type="button" data-tab="exam" class="admin-tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100">📝 สร้างและจัดการข้อสอบ</button>
+          <button type="button" data-tab="results" class="admin-tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100">📊 สรุปผลสอบทั้งหมด</button>
+          <button type="button" data-tab="settings" class="admin-tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100">⚙️ ตั้งค่า &amp; คู่มือปุ่ม</button>
+          <button type="button" data-tab="cloud" class="admin-tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100">☁️ เชื่อมต่อ &amp; ส่งออก</button>
+        </div>
+
+        <!-- ==================== TAB 1: LIVE EXAM CONTROL ==================== -->
+        <div id="panel-live" class="space-y-5 animate-pop">
+          <!-- Teacher Guide Box -->
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-xs sm:text-sm text-sky-900 space-y-1">
+            <div class="font-bold text-sky-950">📘 คู่มือแนะนำการใช้งานหน้านี้ (ควบคุมห้องสอบสด)</div>
+            <p class="font-body leading-relaxed">
+              1) เลือกชุดข้อสอบ เวลาต่อข้อ และรูปแบบคะแนน แล้วกด <strong>"🚀 เปิดห้องรอสอบ"</strong> →
+              2) ให้นักเรียนกดเข้าห้องสอบจากหน้าแรก (หรือส่งลิงก์) →
+              3) เมื่อเด็กเข้ามาครบ ให้กด <strong>"▶ เริ่มเกม (ปล่อยข้อที่ 1)"</strong> →
+              4) เมื่อหมดเวลา ระบบจะเฉลยสีเขียว/สีแดงอัตโนมัติ จากนั้นครูกด <strong>"➡ กดไปข้อถัดไป"</strong> จนครบทุกข้อและแสดง 4 อันดับแรกครับ
+            </p>
+          </div>
+
+          <!-- Setup New Room Card -->
+          <div id="host-setup-card" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+            <h3 class="text-lg font-bold text-slate-900">1. ตั้งค่าและเปิดห้องรอสอบ</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">แหล่งที่มาของข้อสอบ</label>
+                <select id="host-source-select" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 bg-slate-50 font-semibold text-sm outline-none focus:border-brand-500">
+                  <option value="auto-mixed">สุ่มโจทย์อัตโนมัติ (รวมทุกเรื่อง)</option>
+                  <option value="auto-basic">สุ่มโจทย์อัตโนมัติ (พื้นฐาน 0!–8!)</option>
+                  <option value="auto-fraction">สุ่มโจทย์อัตโนมัติ (ตัดทอนเศษส่วน)</option>
+                  <option value="auto-equation">สุ่มโจทย์อัตโนมัติ (แก้สมการหาค่า n)</option>
+                  <option value="custom">ใช้ชุดข้อสอบที่ครูสร้างเอง (แท็บ 2)</option>
+                </select>
+                <p class="text-[11px] text-slate-400 mt-1">เลือกใช้โจทย์สุ่มอัตโนมัติ หรือข้อสอบที่ครูสร้างไว้เอง</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">จำนวนข้อ (กรณีสุ่มอัตโนมัติ)</label>
+                <input id="host-qcount-input" type="number" min="5" max="20" value="8"
+                  class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 bg-slate-50 font-math font-bold text-sm outline-none focus:border-brand-500" />
+                <p class="text-[11px] text-slate-400 mt-1">กำหนดได้ตั้งแต่ 5 ถึง 20 ข้อ</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">เวลาต่อข้อ (วินาที)</label>
+                <select id="host-time-select" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 bg-slate-50 font-math font-bold text-sm outline-none focus:border-brand-500">
+                  <option value="15">15 วินาที</option>
+                  <option value="20" selected>20 วินาที</option>
+                  <option value="30">30 วินาที</option>
+                  <option value="45">45 วินาที</option>
+                  <option value="60">60 วินาที</option>
+                </select>
+                <p class="text-[11px] text-slate-400 mt-1">เมื่อครบ 0 วินาที ระบบจะเฉลยอัตโนมัติ</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">รูปแบบการคิดคะแนน</label>
+                <select id="host-scoring-select" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 bg-slate-50 font-semibold text-sm outline-none focus:border-brand-500">
+                  <option value="knowledge">สอบวัดความรู้ (ข้อละ 1 คะแนน)</option>
+                  <option value="game">คะแนนเกม (100 + โบนัสความเร็ว)</option>
+                </select>
+                <p class="text-[11px] text-slate-400 mt-1">แนะนำ "ข้อละ 1 คะแนน" สำหรับสอบเก็บคะแนน</p>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div class="text-xs text-slate-500">💡 เมื่อกดเปิดห้อง ระบบจะสร้างรหัส 6 หลักและแจ้งเตือนให้นักเรียนเข้าห้องได้ทันที</div>
+              <button id="host-open-room-btn" type="button"
+                class="btn-game px-7 py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-extrabold text-base shadow-lg">
+                🚀 เปิดห้องรอสอบ
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Room Controller -->
+          <div id="host-active-panel" class="hidden space-y-5">
+            <!-- Room Header Banner -->
+            <div class="bg-gradient-to-br from-slate-900 via-brand-900 to-indigo-900 text-white rounded-3xl p-6 shadow-xl space-y-4">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <span id="host-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold">
+                    ● ห้องรอสอบ (Lobby)
+                  </span>
+                  <h3 id="host-room-title" class="text-xl sm:text-2xl font-extrabold mt-2">-</h3>
+                  <p class="text-xs sm:text-sm text-indigo-200 mt-0.5">
+                    จำนวน <span id="host-meta-qcount" class="font-math font-bold text-white">0</span> ข้อ •
+                    ข้อละ <span id="host-meta-time" class="font-math font-bold text-white">20</span> วินาที •
+                    ผู้เข้าสอบ <span id="host-meta-players" class="font-math font-bold text-emerald-300">0</span> คน
+                  </p>
+                </div>
+                <div class="bg-white/10 border border-white/20 rounded-2xl px-6 py-3.5 text-center">
+                  <div class="text-xs text-indigo-200">รหัสห้องสอบ 6 หลัก</div>
+                  <div id="host-room-code" class="font-math text-4xl font-extrabold tracking-[0.2em] text-amber-300 mt-0.5">------</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-white/15">
+                <button id="host-copy-code-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold" title="คัดลอกรหัสห้อง 6 หลัก เพื่อส่งให้นักเรียนกรอกเข้าห้องสอบ">
+                  📋 คัดลอกรหัสห้อง
+                </button>
+                <button id="host-copy-link-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold" title="คัดลอกลิงก์ที่มีรหัสห้องแนบไว้ (ใช้ได้เมื่อเปิดบนเว็บไซต์จริง เช่น GitHub Pages หรือ Netlify)">
+                  🔗 คัดลอกลิงก์ให้นักเรียน
+                </button>
+                <button id="host-add-bots-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-sky-500/30 hover:bg-sky-500/40 border border-sky-400/40 text-sky-100 text-xs sm:text-sm font-bold" title="เพิ่มนักเรียนจำลอง 5 คน เพื่อทดสอบการตอบข้อสอบและจัดอันดับ 4 อันดับแรก">
+                  🤖 เพิ่มนักเรียนจำลอง 5 คน (สำหรับครูทดสอบระบบ)
+                </button>
+                <button id="host-close-room-btn" type="button" class="btn-game ml-auto px-4 py-2.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold">
+                  ✕ ปิดห้องสอบนี้
+                </button>
+              </div>
+              <p class="text-[11px] text-indigo-200/80">💡 ปุ่ม <strong>"เพิ่มนักเรียนจำลอง 5 คน"</strong> ใช้สำหรับครูทดลองเล่นระบบดูล่วงหน้า นักเรียนจำลองจะสุ่มตอบข้อสอบให้อัตโนมัติทุกข้อเพื่อให้เห็นกราฟและอันดับ Top 4 ครับ</p>
+            </div>
+
+            <!-- Host Stage 1: Lobby -->
+            <div id="host-stage-lobby" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-lg font-bold text-slate-900">👥 รายชื่อนักเรียนที่เข้ามารอ (<span id="host-lobby-count" class="font-math text-brand-600">0</span> คน)</h4>
+                  <p class="text-xs text-slate-500">หากมีนักเรียนตั้งชื่อไม่เหมาะสม สามารถกดปุ่ม ✕ หลังชื่อเพื่อนำออกจากห้องได้</p>
+                </div>
+                <button id="host-start-btn" type="button"
+                  class="btn-game px-7 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base sm:text-lg shadow-lg">
+                  ▶ เริ่มเกม (ปล่อยข้อที่ 1)
+                </button>
+              </div>
+              <div id="host-lobby-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Host Stage 2: Question / Reveal Live Control -->
+            <div id="host-stage-live" class="hidden bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-2.5">
+                  <span id="host-live-qnum" class="px-3.5 py-1.5 rounded-xl bg-brand-600 text-white font-math font-bold text-sm">ข้อที่ 1 / 8</span>
+                  <span id="host-live-answered" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm">ตอบแล้ว 0 / 0 คน</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div id="host-live-timer" class="px-4 py-1.5 rounded-xl bg-slate-100 font-math font-extrabold text-2xl text-brand-700">20s</div>
+                </div>
+              </div>
+
+              <!-- Question Preview for Projector -->
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center">
+                <div id="host-live-qdisplay" class="text-2xl sm:text-4xl font-extrabold text-slate-900 flex items-center justify-center flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Choices & Live Bar Chart (Shown during reveal, or choices preview during question) -->
+              <div id="host-live-choices-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+              <!-- Teacher Pacing Controls -->
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <p id="host-pacing-hint" class="text-xs sm:text-sm text-slate-500">⏳ กำลังนับเวลาถอยหลัง... เมื่อหมดเวลาจะเฉลยอัตโนมัติ หรือครูกดเฉลยทันทีได้</p>
+                <div class="flex items-center gap-2">
+                  <button id="host-reveal-now-btn" type="button"
+                    class="btn-game px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm sm:text-base shadow-md">
+                    ⏱ เฉลยข้อนี้ทันที
+                  </button>
+                  <button id="host-next-q-btn" type="button"
+                    class="hidden btn-game px-7 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-extrabold text-base shadow-lg">
+                    ➡ กดไปข้อถัดไป
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Host Stage 3: Finished Top 4 -->
+            <div id="host-stage-finished" class="hidden bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+              <div class="text-center space-y-1">
+                <h4 class="text-2xl font-extrabold text-slate-900">🏆 สรุป 4 อันดับแรกของห้องสอบนี้</h4>
+                <p class="text-sm text-slate-500">นักเรียนทุกคนจะเห็น 4 อันดับแรกบนหน้าจอ ส่วนอันดับที่เหลือสามารถกดดูได้ในหน้าสรุปผลสอบทั้งหมด</p>
+              </div>
+              <div id="host-top4-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button id="host-open-summary-btn" type="button" class="btn-game px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">📊 เปิดหน้าสรุปผลสอบทั้งหมด</button>
+                <button id="host-export-csv-btn" type="button" class="btn-game px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">⬇ ส่งออกผลสอบ CSV</button>
+                <button id="host-push-sheets-btn" type="button" class="btn-game px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm">☁ ส่งผลสอบไป Google Sheets</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: EXAM BUILDER ==================== -->
+        <div id="panel-exam" class="hidden space-y-5 animate-pop">
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-xs sm:text-sm text-sky-900 space-y-1">
+            <div class="font-bold text-sky-950">📘 คู่มือแนะนำการใช้งานหน้านี้ (สร้างและจัดการข้อสอบ)</div>
+            <p class="font-body leading-relaxed">
+              หน้านี้ใช้สำหรับสร้างข้อสอบปรนัย 4 ตัวเลือก (ก–ง) ของครูเอง เพื่อนำไปใช้ในแท็บ 1 (เลือกแหล่งข้อสอบเป็น "ใช้ชุดข้อสอบที่ครูสร้างเอง") สามารถพิมพ์เพิ่มทีละข้อ กดปุ่มโหลดโจทย์ตัวอย่าง หรือนำเข้าจากไฟล์ CSV/JSON ได้ทันที
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-bold text-slate-900">ชุดข้อสอบของครู (<span id="exam-count-badge" class="font-math text-brand-600">0</span> ข้อ)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+            <select id="summary-session-select" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-700 outline-none focus:border-brand-500">
+              <option value="latest">รอบสอบล่าสุด</option>
+            </select>
+            <button id="summary-share-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm">
+              📤 แชร์คะแนน
+            </button>
+            <button id="summary-back-home-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-sm">
+              🏠 กลับหน้าแรก
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: RESULTS & REPORTS ==================== -->
+        <div id="panel-results" class="hidden space-y-5 animate-pop">
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-xs sm:text-sm text-sky-900 space-y-1">
+            <div class="font-bold text-sky-950">📘 คู่มือแนะนำการใช้งานหน้านี้ (สรุปผลสอบ &amp; คะแนนทั้งหมด)</div>
+            <p class="font-body leading-relaxed">
+              หน้านี้รวมผลคะแนนของนักเรียนทุกคนจากทุกรอบการสอบตั้งแต่อันดับ 1 ถึงคนสุดท้าย ครูสามารถค้นหาชื่อ กรองตามรอบสอบ ส่งออกไฟล์ CSV เพื่อเปิดใน Excel (ภาษาไทยไม่เพี้ยน) หรือลบรายการที่ไม่ต้องการได้
+              <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-white/15">
+                <button id="host-share-room-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold" title="เปิดหน้าต่างแชร์ห้องสอบ พร้อม QR Code และข้อความเชิญเข้ากลุ่ม LINE">
+                  📤 แชร์ห้องสอบ &amp; QR Code
+                </button>
+                <button id="host-copy-code-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold" title="คัดลอกรหัสห้อง 6 หลัก เพื่อส่งให้นักเรียนกรอกเข้าห้องสอบ">
+                  📋 คัดลอกรหัสห้อง
+                </button>
+                <button id="host-copy-link-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold" title="คัดลอกลิงก์ที่มีรหัสห้องแนบไว้ (ใช้ได้เมื่อเปิดบนเว็บไซต์จริง เช่น GitHub Pages หรือ Netlify)">
+                  🔗 คัดลอกลิงก์ให้นักเรียน
+                </button>
+                <button id="res-clear-all-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold">
+                  🗑 ล้างข้อมูลคะแนนทั้งหมด
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <select id="res-room-filter" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold outline-none">
+                <option value="all">ทุกรอบการสอบ</option>
+              </select>
+              <input id="res-search-input" type="text" placeholder="🔍 ค้นหาชื่อนักเรียน หรือห้องเรียน..."
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none text-sm" />
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-left border-collapse min-w-[660px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                    <th class="py-3 px-4">รอบสอบ</th>
+                    <th class="py-3 px-4">ชื่อนักเรียน</th>
+                    <th class="py-3 px-4">ห้องเรียน</th>
+                    <th class="py-3 px-4 text-center">ถูก / ผิด</th>
+                    <th class="py-3 px-4 text-right">คะแนน</th>
+                    <th class="py-3 px-4 text-right">เวลาบันทึก</th>
+                    <th class="py-3 px-4 text-center w-20">ลบ</th>
+                  </tr>
+                </thead>
+                <tbody id="res-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 4: SETTINGS & FULL GUIDE ==================== -->
+        <div id="panel-settings" class="hidden space-y-5 animate-pop">
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-xs sm:text-sm text-sky-900 space-y-1">
+            <div class="font-bold text-sky-950">📘 คู่มือแนะนำการใช้งานหน้านี้ (ตั้งค่าเกม &amp; คู่มือปุ่มทั้งหมด)</div>
+            <p class="font-body leading-relaxed">
+              หน้านี้ใช้ปรับกติกาเริ่มต้นของระบบสอบ เมื่อแก้ไขแล้วกดปุ่ม <strong>"💾 บันทึกการตั้งค่าทั้งหมด"</strong> ระบบจะซิงค์ไปยังทุกเครื่องอัตโนมัติ ด้านล่างยังมีคู่มืออธิบายหน้าที่ของทุกปุ่มสำคัญในระบบให้ครูเปิดอ่านได้ตลอดเวลา
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+            <h3 class="text-lg font-bold text-slate-900">⚙️ การตั้งค่าระบบสอบ</h3>
+            <form id="settings-form" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                <label class="block text-sm font-bold text-slate-800">⏱ เวลาต่อข้อเริ่มต้น (วินาที)</label>
+                <input id="set-default-time" type="number" min="10" max="120" value="20"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white font-math font-bold text-slate-900 outline-none" />
+                <p class="text-xs text-slate-500"><strong>หน้าที่:</strong> กำหนดเวลาเริ่มต้นของแต่ละข้อเมื่อครูเปิดห้องสอบใหม่ (ปรับเปลี่ยนได้ 10–120 วินาที)</p>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                <label class="block text-sm font-bold text-slate-800">💡 แสดงวิธีคิดและเฉลยหลังหมดเวลา</label>
+                <select id="set-show-solution" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-sm outline-none">
+                  <option value="true">เปิดแสดงวิธีคิด (แนะนำสำหรับสอนเสริมความรู้)</option>
+                  <option value="false">ปิด (แสดงเฉพาะสีเขียว/สีแดง)</option>
+                </select>
+                <p class="text-xs text-slate-500"><strong>หน้าที่:</strong> ควบคุมว่าจะให้หน้าจอนักเรียนแสดงข้อความอธิบายวิธีคิดใต้ตัวเลือกหลังหมดเวลาหรือไม่</p>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                <label class="block text-sm font-bold text-slate-800">🔀 สลับลำดับข้อสอบอัตโนมัติ</label>
+                <select id="set-shuffle" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-sm outline-none">
+                  <option value="false">เรียงตามลำดับที่ครูสร้างไว้</option>
+                  <option value="true">สุ่มสลับลำดับข้อทุกครั้งที่เปิดห้อง</option>
+                </select>
+                <p class="text-xs text-slate-500"><strong>หน้าที่:</strong> ใช้กับชุดข้อสอบที่ครูสร้างเอง หากเปิดไว้ระบบจะสุ่มเรียงข้อใหม่ก่อนเริ่มสอบ</p>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                <label class="block text-sm font-bold text-slate-800">🔐 เปลี่ยนรหัสผ่านผู้ดูแลระบบ (ครู)</label>
+                <input id="set-new-pwd" type="password" placeholder="เว้นว่างไว้หากไม่ต้องการเปลี่ยน"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+                <p class="text-xs text-slate-500"><strong>หน้าที่:</strong> เปลี่ยนรหัสผ่านสำหรับเข้าหน้าผู้ดูแลระบบ (ต้องมีอย่างน้อย 4 ตัวอักษร)</p>
+              </div>
+
+              <div class="md:col-span-2 p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50 space-y-1.5">
+                <label class="block text-sm font-bold text-slate-800">🔗 ลิงก์เว็บสาธารณะของเกม (สำหรับปุ่มแชร์ &amp; สร้าง QR Code)</label>
+                <input id="set-public-url" type="url" placeholder="เช่น https://ชื่อเว็บของคุณ.netlify.app หรือ https://ชื่อบัญชี.github.io/factorial-master/"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white font-math text-xs sm:text-sm outline-none" />
+                <p class="text-xs text-slate-600"><strong>หน้าที่:</strong> หากครูเปิดใช้งานผ่านหน้าพรีวิว สามารถนำลิงก์สาธารณะ (จากปุ่ม Share หรือ GitHub/Netlify) มาบันทึกไว้ที่นี่ เพื่อให้ปุ่ม <strong>📤 แชร์เกม</strong> สร้าง QR Code และข้อความเชิญที่กดเข้าได้จริงโดยไม่ติด 404</p>
+              </div>
+
+              <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <button id="set-reset-btn" type="button" class="btn-game px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                  🔄 รีเซ็ตการตั้งค่ากลับเป็นค่าเริ่มต้น
+                </button>
+                <button type="submit" class="btn-game px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md">
+                  💾 บันทึกการตั้งค่าทั้งหมด
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Full Button Reference Guide -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">📖 คู่มือสรุปหน้าที่และวิธีใช้ปุ่มสำคัญทั้งหมดในระบบ</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm font-body">
+              <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-1.5">
+                <div class="font-bold text-indigo-900 text-sm">🎬 หมวดควบคุมห้องสอบสด (แท็บ 1)</div>
+                <p>• <strong>🚀 เปิดห้องรอสอบ:</strong> สร้างรหัสห้อง 6 หลัก ให้นักเรียนใส่ชื่อเข้ามารอ</p>
+                <p>• <strong>🤖 เพิ่มนักเรียนจำลอง 5 คน:</strong> จำลองเด็กเข้าห้องและสุ่มตอบให้ครูทดสอบระบบ</p>
+                <p>• <strong>▶ เริ่มเกม (ปล่อยข้อที่ 1):</strong> สั่งเริ่มข้อสอบพร้อมกันทุกเครื่อง</p>
+                <p>• <strong>⏱ เฉลยข้อนี้ทันที:</strong> หยุดเวลาและเฉลยสีเขียว/สีแดงทันทีไม่ต้องรอครบ 0 วินาที</p>
+                <p>• <strong>➡ กดไปข้อถัดไป:</strong> เลื่อนไปข้อถัดไป (นักเรียนกดข้ามเองไม่ได้)</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1.5">
+                <div class="font-bold text-emerald-900 text-sm">📝 หมวดสร้างและจัดการข้อสอบ (แท็บ 2)</div>
+                <p>• <strong>📚 โหลดชุดข้อสอบตัวอย่าง:</strong> เพิ่มโจทย์แฟกทอเรียลพร้อมใช้ 6 ข้อทันที</p>
+                <p>• <strong>📥 นำเข้าไฟล์ CSV/JSON:</strong> อัปโหลดข้อสอบจากไฟล์ภายนอกเข้ามาทีละหลายข้อ</p>
+                <p>• <strong>แถบแทรกสัญลักษณ์ (!, ×, ÷, n):</strong> กดเพื่อแทรกสัญลักษณ์คณิตศาสตร์ลงในโจทย์</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-100 space-y-1.5">
+                <div class="font-bold text-amber-900 text-sm">📊 หมวดสรุปผลสอบ &amp; คะแนน (แท็บ 3)</div>
+                <p>• <strong>⬇ ส่งออกเป็นไฟล์ CSV:</strong> ดาวน์โหลดตารางคะแนนเปิดใน Excel ภาษาไทยไม่เพี้ยน</p>
+                <p>• <strong>🗑 ล้างข้อมูลคะแนนทั้งหมด:</strong> ลบประวัติคะแนนเก่าออกทั้งหมด (มีหน้าต่างยืนยัน)</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-1.5">
+                <div class="font-bold text-sky-900 text-sm">☁️ หมวดเชื่อมต่อ &amp; ส่งออกเว็บ (แท็บ 5)</div>
+                <p>• <strong>🔌 เชื่อมต่อ Google Sheets:</strong> บันทึกผลสอบและข้อสอบลงชีตของครูอัตโนมัติ</p>
+                <p>• <strong>⬇ ดาวน์โหลด index.html:</strong> ส่งออกไฟล์เว็บที่ฝังค่าเชื่อมต่อพร้อมอัปโหลดขึ้น Netlify</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 5: CLOUD, SHEETS & NETLIFY ==================== -->
+        <div id="panel-cloud" class="hidden space-y-5 animate-pop">
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-xs sm:text-sm text-sky-900 space-y-1">
+            <div class="font-bold text-sky-950">📘 คู่มือแนะนำการใช้งานหน้านี้ (เชื่อมต่อ Google Sheets &amp; ส่งออกขึ้น Netlify)</div>
+            <p class="font-body leading-relaxed">
+              หากครูต้องการให้คะแนนสอบไปโผล่ใน Google Sheets ของตัวเอง ให้คัดลอกโค้ด Apps Script ด้านล่างไป Deploy แล้วนำ URL มาวางที่นี่ และหากต้องการนำไปอัปโหลดขึ้น Netlify ให้กดปุ่มดาวน์โหลดไฟล์ <strong>index.html</strong> ด้านล่างได้เลยครับ
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">📊 เชื่อมต่อ Google Sheets (Apps Script Web App)</h3>
+            <input id="sheets-url-input" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white font-math text-xs sm:text-sm outline-none" />
+            <p class="text-xs text-slate-500"><strong>วิธีใช้:</strong> วาง URL ที่ได้จากการ Deploy Google Apps Script แล้วกดบันทึกและทดสอบการเชื่อมต่อ</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="sheets-save-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm">🔌 บันทึกและเชื่อมต่อชีต</button>
+              <button id="sheets-test-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm">🧪 ทดสอบการเชื่อมต่อ</button>
+              <button id="copy-gas-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm">📋 คัดลอกโค้ด Apps Script</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">🔥 Firebase Config (กรณีนำไปโฮสต์เองบน Netlify)</h3>
+            <textarea id="custom-fb-input" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+              class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50 font-math text-xs outline-none"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="apply-fb-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm">⚡ เชื่อมต่อ Firebase Config นี้</button>
+              <button id="dl-netlify-btn" type="button" class="btn-game px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-md">
+                ⬇ ดาวน์โหลดไฟล์ index.html (ฝังการตั้งค่าพร้อมอัปขึ้น Netlify)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-4 text-center text-xs text-slate-400">
+    Factorial Master Live • ระบบสอบวัดความรู้คณิตศาสตร์ออนไลน์ควบคุมโดยครู
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Custom Confirm Modal (NO alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-pop">
+      <div class="flex items-center gap-3">
+        <div id="modal-icon" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">⚠️</div>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">ยืนยันการทำรายการ</h3>
+      </div>
+      <p id="modal-msg" class="text-sm text-slate-600 font-body leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="modal-cancel-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+        <button id="modal-ok-btn" type="button" class="btn-game px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHARE GAME MODAL ==================== -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto animate-pop">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">📤</div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">แชร์เกม &amp; ห้องสอบ</h3>
+            <p class="text-xs text-slate-500">ส่งลิงก์หรือให้สแกน QR Code เพื่อเข้าเล่นทันที</p>
+          </div>
+        </div>
+        <button id="share-close-btn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Sandbox / Preview Warning Box -->
+      <div id="share-preview-warn" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-900 space-y-2">
+        <div class="font-bold text-amber-950">⚠️ ตรวจพบว่ากำลังเปิดในโหมดพรีวิว (ส่งลิงก์ตรงจะขึ้น 404)</div>
+        <p class="font-body leading-relaxed">
+          กรุณาวาง <strong>ลิงก์เว็บสาธารณะของเกม</strong> (เช่น ลิงก์จากปุ่ม Share มุมขวาบนของกรอบเกม หรือลิงก์ GitHub Pages / Netlify) ด้านล่าง แล้วกดบันทึกเพื่อสร้างลิงก์แชร์และ QR Code ที่ใช้งานได้จริงครับ
+        </p>
+        <div class="flex gap-2 pt-1">
+          <input id="share-custom-url-input" type="url" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-math text-xs outline-none" />
+          <button id="share-save-url-btn" type="button" class="btn-game px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shrink-0">💾 บันทึกลิงก์หลัก</button>
+        </div>
+      </div>
+
+      <!-- Active Room Attach Toggle -->
+      <div id="share-room-row" class="hidden flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-brand-50 border border-brand-200 text-xs sm:text-sm">
+        <label for="share-include-room-chk" class="flex items-center gap-2 font-bold text-brand-900 cursor-pointer">
+          <input id="share-include-room-chk" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
+          <span>แนบรหัสห้องสอบ <span id="share-room-code-badge" class="font-math text-brand-700 bg-white px-2 py-0.5 rounded-lg border border-brand-200">------</span></span>
+        </label>
+        <button id="share-copy-room-only-btn" type="button" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white font-bold text-xs">คัดลอกรหัส</button>
+      </div>
+
+      <!-- Current Shareable URL Display -->
+      <div class="space-y-1">
+        <div class="text-xs font-bold text-slate-600">ลิงก์สำหรับแชร์:</div>
+        <div id="share-url-preview" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 border border-slate-200 font-math text-xs text-slate-700 break-all select-all">-</div>
+      </div>
+
+      <!-- QR Code Section -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col items-center gap-3">
+        <div id="share-qr-container" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 min-h-[168px] min-w-[168px] flex items-center justify-center"></div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="share-qr-expand-btn" type="button" class="btn-game px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            🔍 ขยายเต็มจอ (ฉายโปรเจกเตอร์)
+          </button>
+          <button id="share-qr-download-btn" type="button" class="btn-game px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold">
+            📥 บันทึกรูป QR Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Share Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="share-native-btn" type="button" class="btn-game sm:col-span-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+          <span>📤</span><span>แชร์ไปที่ LINE / แอปอื่น</span>
+        </button>
+        <button id="share-copy-link-btn" type="button" class="btn-game py-3 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm">
+          🔗 คัดลอกลิงก์เกม
+        </button>
+        <button id="share-copy-invite-btn" type="button" class="btn-game py-3 px-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-xs sm:text-sm">
+          💬 คัดลอกข้อความเชิญเข้ากลุ่ม
+        </button>
+      </div>
+
+      <!-- Shortcut to Download index.html -->
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-500">ต้องการนำขึ้นเว็บเองฟรี (Netlify / GitHub)?</span>
+        <button id="share-dl-html-btn" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+          💾 ดาวน์โหลดไฟล์ index.html
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen QR Code Modal (For Classroom Projector) -->
+  <div id="qr-fullscreen-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/95 flex flex-col items-center justify-center p-6 text-white text-center space-y-5 animate-pop">
+    <div class="space-y-1">
+      <div class="text-sm text-emerald-400 font-bold">📱 สแกนเพื่อเข้าเล่น Factorial Master Live</div>
+      <div id="qr-fs-room-label" class="text-2xl sm:text-4xl font-extrabold font-math text-amber-300"></div>
+    </div>
+    <div id="qr-fs-container" class="bg-white p-5 rounded-3xl shadow-2xl"></div>
+    <div id="qr-fs-url" class="font-math text-xs sm:text-sm text-slate-300 max-w-lg break-all"></div>
+    <button id="qr-fs-close-btn" type="button" class="btn-game px-7 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-base">
+      ✕ ปิดหน้าจอเต็ม
+    </button>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Embedded config placeholders for Netlify export
+    const FIXED_SHEETS_URL = "";
+    const FIXED_FIREBASE_CONFIG = "";
+
+    const CHOICE_KEYS = ['A', 'B', 'C', 'D'];
+    const CHOICE_THAI = { A: 'ก', B: 'ข', C: 'ค', D: 'ง' };
+    const DEFAULT_SETTINGS = {
+      defaultTime: 20,
+      showSolution: true,
+      shuffleQuestions: false,
+      adminPassword: '09876',
+      publicShareUrl: ''
+    };
+
+    const SAMPLE_EXAM = [
+      { id: 's1', prompt: 'จงหาค่าของ 5!', choiceA: '24', choiceB: '60', choiceC: '120', choiceD: '720', answer: 'C', explanation: '5! = 5 × 4 × 3 × 2 × 1 = 120', timeLimit: 0 },
+      { id: 's2', prompt: 'จงหาค่าของ 0! + 3!', choiceA: '6', choiceB: '7', choiceC: '8', choiceD: '9', answer: 'B', explanation: 'ตามนิยาม 0! = 1 และ 3! = 6 ดังนั้น 1 + 6 = 7', timeLimit: 0 },
+      { id: 's3', prompt: 'จงหาค่าของ 7! ÷ 5!', choiceA: '12', choiceB: '35', choiceC: '42', choiceD: '56', answer: 'C', explanation: 'ตัดทอน 5! ออก จะเหลือ 7 × 6 = 42', timeLimit: 0 },
+      { id: 's4', prompt: 'จงหาค่าของ 8! ÷ 6!', choiceA: '48', choiceB: '56', choiceC: '64', choiceD: '72', answer: 'B', explanation: 'ตัดทอน 6! ออก จะเหลือ 8 × 7 = 56', timeLimit: 0 },
+      { id: 's5', prompt: 'ถ้า n! = 24 จงหาค่าของ n', choiceA: '3', choiceB: '4', choiceC: '5', choiceD: '6', answer: 'B', explanation: '4! = 4 × 3 × 2 × 1 = 24 ดังนั้น n = 4', timeLimit: 0 },
+      { id: 's6', prompt: 'ถ้า n! ÷ (n - 2)! = 30 จงหาค่าของ n', choiceA: '5', choiceB: '6', choiceC: '7', choiceD: '8', answer: 'B', explanation: 'n(n - 1) = 30 ซึ่ง 6 × 5 = 30 ดังนั้น n = 6', timeLimit: 0 }
+    ];
+
+    const GAS_CODE = `function doGet(e){var ss=SpreadsheetApp.getActiveSpreadsheet();var sh=ss.getSheetByName('ExamResults')||ss.insertSheet('ExamResults');if(sh.getLastRow()===0)sh.appendRow(['roomCode','timestamp','playerName','classroom','correct','wrong','total','score']);return ContentService.createTextOutput(JSON.stringify({ok:true,sheetName:ss.getName()})).setMimeType(ContentService.MimeType.JSON);}
+function doPost(e){var ss=SpreadsheetApp.getActiveSpreadsheet();var sh=ss.getSheetByName('ExamResults')||ss.insertSheet('ExamResults');if(sh.getLastRow()===0)sh.appendRow(['roomCode','timestamp','playerName','classroom','correct','wrong','total','score']);var body=JSON.parse(e.postData.contents||'{}');var rows=Array.isArray(body.rows)?body.rows:[];rows.forEach(function(r){sh.appendRow([r.roomCode,new Date(r.timestamp).toLocaleString('th-TH'),r.name,r.classroom,r.correct,r.wrong,r.total,r.score]);});return ContentService.createTextOutput(JSON.stringify({ok:true,saved:rows.length})).setMimeType(ContentService.MimeType.JSON);}`;
+
+    /* ==================== SOUND ENGINE ==================== */
+    const SoundFX = (() => {
+      let ctx = null, enabled = true;
+      function getCtx() {
+        if (!enabled) return null;
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function play(f, d, type = 'sine', v = 0.14, delay = 0) {
+        const a = getCtx(); if (!a) return;
+        const now = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(v, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+        o.connect(g); g.connect(a.destination); o.start(now); o.stop(now + d + 0.02);
+      }
+      return {
+        toggle() { enabled = !enabled; if (enabled) this.click(); return enabled; },
+        click() { play(620, 0.05, 'triangle', 0.08); },
+        tick() { play(880, 0.06, 'sine', 0.09); },
+        correct() { play(523, 0.12, 'sine', 0.15, 0); play(659, 0.14, 'sine', 0.15, 0.08); play(784, 0.22, 'sine', 0.16, 0.16); },
+        wrong() { play(220, 0.18, 'sawtooth', 0.08, 0); play(170, 0.24, 'sawtooth', 0.08, 0.12); },
+        finish() { play(523, 0.14, 'triangle', 0.16, 0); play(659, 0.14, 'triangle', 0.16, 0.1); play(784, 0.16, 'triangle', 0.16, 0.2); play(1046, 0.38, 'triangle', 0.18, 0.3); }
+      };
+    })();
+
+    /* ==================== STATE & FIREBASE ==================== */
+    let INITIAL_HTML = '';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'factorial-master-live';
+    let fbApp = null, db = null, auth = null, currentUser = null;
+    let unsubConfig = null, unsubResults = null, unsubLatestRoom = null;
+    let unsubHostRoom = null, unsubHostPlayers = null;
+    let unsubStuRoom = null, unsubStuPlayers = null;
+
+    const state = {
+      fbReady: false,
+      sheetsUrl: FIXED_SHEETS_URL || '',
+      customFbStr: FIXED_FIREBASE_CONFIG || '',
+      screen: 'home',
+      adminLoggedIn: false,
+      adminTab: 'live',
+      settings: { ...DEFAULT_SETTINGS },
+      customExam: [...SAMPLE_EXAM],
+      allResults: [],
+      latestActiveRoom: null,
+      editingExamId: null
+    };
+
+    const host = {
+      roomCode: null,
+      room: null,
+      players: [],
+      timerId: null
+    };
+
+    const stu = {
+      roomCode: null,
+      playerId: null,
+      name: '',
+      classroom: '',
+      room: null,
+      players: [],
+      myAnswers: {}, // { qIndex: { choice, isCorrect, pts } }
+      timerId: null,
+      lastTickSec: -1
+    };
+
+    const prac = { mode: 'basic', qNum: 0, correct: 0, wrong: 0, current: null, locked: false };
+
+    function pubCol(name) { return collection(db, 'artifacts', appId, 'public', 'data', name); }
+    function pubDoc(name, id) { return doc(db, 'artifacts', appId, 'public', 'data', name, id); }
+
+    async function initFirebase(customCfg = null) {
+      try {
+        [unsubConfig, unsubResults, unsubLatestRoom].forEach((u) => { if (u) u(); });
+        if (fbApp) { try { await deleteApp(fbApp); } catch {} fbApp = null; }
+
+        let cfg = customCfg;
+        if (!cfg && state.customFbStr) { try { cfg = JSON.parse(state.customFbStr); } catch {} }
+        if (!cfg && typeof __firebase_config !== 'undefined' && __firebase_config) cfg = JSON.parse(__firebase_config);
+        if (!cfg || !cfg.apiKey) { state.fbReady = false; updateConnUI(); return false; }
+
+        fbApp = initializeApp(cfg, 'fml-' + Date.now());
+        db = getFirestore(fbApp);
+        auth = getAuth(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !customCfg) {
+          currentUser = (await signInWithCustomToken(auth, __initial_auth_token)).user;
+        } else {
+          currentUser = (await signInAnonymously(auth)).user;
+        }
+
+        state.fbReady = true;
+        updateConnUI();
+        attachGlobalListeners();
+        return true;
+      } catch (err) {
+        console.warn('Firebase error:', err.message);
+        state.fbReady = false;
+        updateConnUI();
+        return false;
+      }
+    }
+
+    function attachGlobalListeners() {
+      if (!state.fbReady || !currentUser) return;
+
+      unsubConfig = onSnapshot(pubDoc('config', 'main'), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.settings) state.settings = { ...DEFAULT_SETTINGS, ...d.settings };
+          if (d.customExamJson) { try { const arr = JSON.parse(d.customExamJson); if (Array.isArray(arr)) state.customExam = arr; } catch {} }
+          applySettingsUI();
+          renderExamList();
+        }
+      }, (e) => console.warn(e.message));
+
+      unsubResults = onSnapshot(pubCol('examResults'), (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.correct || 0) - (a.correct || 0));
+        state.allResults = list;
+        renderResultsAdmin();
+        renderSummaryPage();
+      }, (e) => console.warn(e.message));
+
+      unsubLatestRoom = onSnapshot(pubDoc('config', 'activeRoom'), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.latestActiveRoom = (d && d.code && d.status !== 'closed') ? d : null;
+        } else state.latestActiveRoom = null;
+        updateActiveRoomBanners();
+      }, (e) => console.warn(e.message));
+    }
+
+    function updateConnUI() {
+      const b = document.getElementById('conn-badge'), d = document.getElementById('conn-dot'), t = document.getElementById('conn-text');
+      if (state.fbReady) {
+        b.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mt-0.5';
+        d.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        t.textContent = 'ออนไลน์สด (เรียลไทม์)';
+      } else {
+        b.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 mt-0.5';
+        d.className = 'w-2 h-2 rounded-full bg-amber-500';
+        t.textContent = 'โหมดออฟไลน์ในเครื่อง';
+      }
+    }
+
+    function updateActiveRoomBanners() {
+      const r = state.latestActiveRoom;
+      const hb = document.getElementById('home-active-room-banner');
+      const sb = document.getElementById('stu-autodetect-badge');
+      const roomInput = document.getElementById('stu-room-input');
+      if (r && r.status === 'waiting') {
+        hb.classList.remove('hidden');
+        document.getElementById('home-active-room-code').textContent = r.code;
+        document.getElementById('home-active-room-title').textContent = r.title || '';
+        sb.classList.remove('hidden');
+        document.getElementById('stu-autodetect-text').textContent = `พบห้องสอบที่เปิดอยู่พร้อมเข้าทันที (${r.title || 'ห้อง ' + r.code})`;
+        if (!roomInput.value) roomInput.value = r.code;
+      } else {
+        hb.classList.add('hidden');
+        sb.classList.add('hidden');
+      }
+    }
+
+    /* ==================== MATH & QUESTION GENERATOR ==================== */
+    function fact(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function shuffle(arr) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    // Format text with fractions like "7! ÷ 5!" or "n! ÷ (n - 2)!" into stacked HTML
+    function formatMathHtml(text, small = false) {
+      const safe = escapeHtml(text);
+      const cls = small ? 'math-frac-sm' : 'math-frac';
+      return safe.replace(/(\([^)]+\)!|\w+!)\s*[÷\/]\s*(\([^)]+\)!|\w+!)/g,
+        `<span class="${cls} font-math"><span class="num">$1</span><span class="den">$2</span></span>`);
+    }
+
+    function makeDistractors(correct) {
+      const set = new Set([correct]);
+      const offsets = [-12, -6, -4, -2, -1, 1, 2, 4, 6, 10, 12, 24];
+      let guard = 0;
+      while (set.size < 4 && guard < 40) {
+        guard++;
+        const cand = correct + offsets[rand(0, offsets.length - 1)] * (correct > 50 ? rand(1, 3) : 1);
+        if (cand >= 0 && cand !== correct) set.add(cand);
+      }
+      while (set.size < 4) set.add(correct + set.size * 3);
+      return shuffle([...set]);
+    }
+
+    function generateAutoQuestion(type) {
+      const t = type === 'mixed' ? ['basic', 'fraction', 'equation'][rand(0, 2)] : type;
+      let prompt = '', ans = 0, exp = '';
+      if (t === 'basic') {
+        const n = rand(0, 7);
+        ans = fact(n);
+        prompt = `จงหาค่าของ ${n}!`;
+        exp = n === 0 ? 'ตามนิยาม 0! = 1' : `${n}! = ${Array.from({ length: n }, (_, i) => n - i).join(' × ')} = ${ans.toLocaleString()}`;
+      } else if (t === 'fraction') {
+        const n = rand(4, 11), diff = rand(1, 3), r = n - diff;
+        ans = 1; const fs = [];
+        for (let i = n; i > r; i--) { ans *= i; fs.push(i); }
+        prompt = `จงหาค่าของ ${n}! ÷ ${r}!`;
+        exp = `ตัดทอน ${r}! ออก เหลือ ${fs.join(' × ')} = ${ans.toLocaleString()}`;
+      } else {
+        const sub = rand(1, 3);
+        if (sub === 1) {
+          const n = rand(3, 6), k = fact(n);
+          ans = n; prompt = `ถ้า n! = ${k.toLocaleString()} จงหาค่าของ n`;
+          exp = `เนื่องจาก ${n}! = ${k.toLocaleString()} ดังนั้น n = ${n}`;
+        } else if (sub === 2) {
+          const n = rand(4, 15);
+          ans = n; prompt = `ถ้า n! ÷ (n - 1)! = ${n} จงหาค่าของ n`;
+          exp = `ตัดทอน (n - 1)! ออก จะได้ n = ${n}`;
+        } else {
+          const n = rand(4, 11), k = n * (n - 1);
+          ans = n; prompt = `ถ้า n! ÷ (n - 2)! = ${k} จงหาค่าของ n`;
+          exp = `n(n - 1) = ${k} ซึ่ง ${n} × ${n - 1} = ${k} ดังนั้น n = ${n}`;
+        }
+      }
+      const opts = makeDistractors(ans);
+      const ansIdx = opts.indexOf(ans);
+      return {
+        prompt,
+        choiceA: opts[0].toLocaleString(),
+        choiceB: opts[1].toLocaleString(),
+        choiceC: opts[2].toLocaleString(),
+        choiceD: opts[3].toLocaleString(),
+        answer: CHOICE_KEYS[ansIdx],
+        explanation: exp,
+        timeLimit: 0
+      };
+    }
+
+    /* ==================== UI HELPERS ==================== */
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const cls = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-white', info: 'bg-slate-800 text-white' }[type] || 'bg-slate-800 text-white';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold animate-pop ${cls}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3000);
+    }
+
+    let modalCb = null;
+    function openModal({ title, msg, okText = 'ยืนยัน', okClass = 'bg-rose-600 hover:bg-rose-700', onOk }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-msg').textContent = msg;
+      const b = document.getElementById('modal-ok-btn');
+      b.textContent = okText;
+      b.className = `btn-game px-5 py-2.5 rounded-xl text-white font-bold text-sm ${okClass}`;
+      modalCb = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('confirm-modal').classList.add('hidden'); modalCb = null; }
+
+    function copyText(text, msg = 'คัดลอกเรียบร้อยแล้ว') {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg, 'success'); } catch { showToast('ไม่สามารถคัดลอกได้', 'warning'); }
+      document.body.removeChild(ta);
+    }
+
+    /* ==================== SHARE GAME & QR CODE SYSTEM ==================== */
+    function isPreviewEnvironment() {
+      const href = window.location.href || '';
+      const hostName = window.location.hostname || '';
+      return !hostName || /googleusercontent\.com|usercontent\.goog|scf\.usercontent|about:|blob:|file:/i.test(href);
+    }
+
+    function getActiveRoomCodeForShare() {
+      if (host.roomCode) return host.roomCode;
+      if (stu.roomCode) return stu.roomCode;
+      if (state.latestActiveRoom && state.latestActiveRoom.status === 'waiting') return state.latestActiveRoom.code;
+      return '';
+    }
+
+    function computeShareUrl() {
+      const customUrl = (state.settings.publicShareUrl || '').trim();
+      let base = '';
+      if (!isPreviewEnvironment()) {
+        base = `${window.location.origin}${window.location.pathname}`;
+      } else if (customUrl) {
+        base = customUrl;
+      }
+      if (!base) return '';
+      const roomCode = getActiveRoomCodeForShare();
+      const chk = document.getElementById('share-include-room-chk');
+      if (roomCode && chk && chk.checked) {
+        const sep = base.includes('?') ? '&' : '?';
+        return `${base}${sep}room=${roomCode}`;
+      }
+      return base;
+    }
+
+    function buildInviteText() {
+      const url = computeShareUrl();
+      const roomCode = getActiveRoomCodeForShare();
+      const lines = ['🧮 ชวนมาเล่นเกม Factorial Master Live!'];
+      if (roomCode) lines.push(`🔑 รหัสห้องสอบ: ${roomCode}`);
+      if (url) lines.push(`🔗 เข้าเล่นที่นี่: ${url}`);
+      else lines.push('📌 เปิดลิงก์เกมที่ครูส่งให้ แล้วกรอกรหัสห้องสอบได้เลย');
+      return lines.join('\n');
+    }
+
+    function renderShareQRCode(containerId, url, size = 160) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = '';
+      if (!url) {
+        el.innerHTML = `<div class="text-xs text-slate-400 text-center px-3 py-8">กรุณาวางลิงก์เว็บสาธารณะด้านบน<br/>เพื่อสร้าง QR Code</div>`;
+        return;
+      }
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(el, { text: url, width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        } catch {
+          el.innerHTML = `<div class="text-xs text-rose-500 p-4">ไม่สามารถสร้าง QR Code ได้</div>`;
+        }
+      } else {
+        el.innerHTML = `<div class="text-xs text-slate-400 p-4">กำลังโหลดตัวสร้าง QR Code...</div>`;
+      }
+    }
+
+    function updateShareModalUI() {
+      const isPrev = isPreviewEnvironment();
+      const warnBox = document.getElementById('share-preview-warn');
+      warnBox.classList.toggle('hidden', !isPrev);
+      if (isPrev) {
+        const inp = document.getElementById('share-custom-url-input');
+        if (inp && !inp.value && state.settings.publicShareUrl) inp.value = state.settings.publicShareUrl;
+      }
+
+      const roomCode = getActiveRoomCodeForShare();
+      const roomRow = document.getElementById('share-room-row');
+      roomRow.classList.toggle('hidden', !roomCode);
+      if (roomCode) document.getElementById('share-room-code-badge').textContent = roomCode;
+
+      const url = computeShareUrl();
+      document.getElementById('share-url-preview').textContent = url || 'ยังไม่ได้ตั้งค่าลิงก์เว็บสาธารณะ (วางลิงก์ในช่องด้านบนเพื่อเปิดใช้งาน)';
+      renderShareQRCode('share-qr-container', url, 160);
+    }
+
+    function openShareModal() {
+      SoundFX.click();
+      updateShareModalUI();
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.add('hidden');
+    }
+
+    async function shareViaNativeOrCopy(title, text, url) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url: url || undefined });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyText(text + (url && !text.includes(url) ? `\n${url}` : ''), 'คัดลอกข้อความและลิงก์สำหรับแชร์แล้ว!');
+    }
+
+    function shareMyScore() {
+      SoundFX.click();
+      const myRankIdx = stu.players.findIndex((p) => p.playerId === stu.playerId);
+      const me = stu.players[myRankIdx];
+      const url = computeShareUrl();
+      let text = '';
+      if (me) {
+        text = `🏆 ผลสอบ Factorial Master Live ของฉัน (${me.name})\n⭐ คะแนน: ${(me.score || 0).toLocaleString()} คะแนน (ตอบถูก ${me.correct || 0} ข้อ)\n🏅 อันดับที่ ${myRankIdx + 1} จาก ${stu.players.length} คน`;
+      } else {
+        text = `🧮 มาลองเล่นเกม Factorial Master Live ฝึกทักษะแฟกทอเรียลกัน!`;
+      }
+      shareViaNativeOrCopy('ผลสอบ Factorial Master Live', text, url);
+    }
+
+    function downloadIndexHtmlFile() {
+      let html = INITIAL_HTML || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+      html = html.replace(/const FIXED_SHEETS_URL\s*=\s*"[^"]*";/, `const FIXED_SHEETS_URL = ${JSON.stringify(state.sheetsUrl || '')};`);
+      html = html.replace(/const FIXED_FIREBASE_CONFIG\s*=\s*"[^"]*";/, `const FIXED_FIREBASE_CONFIG = ${JSON.stringify(state.customFbStr || '')};`);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8;' }));
+      a.download = 'index.html';
+      a.click();
+      showToast('ดาวน์โหลดไฟล์ index.html เรียบร้อยแล้ว!', 'success');
+    }
+
+    function navigate(screen) {
+      state.screen = screen;
+      ['home', 'student', 'summary', 'practice', 'admin'].forEach((s) => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== screen);
+      });
+      if (screen === 'summary') renderSummaryPage();
+      if (screen === 'admin') renderAdminScreen();
+      if (screen === 'practice' && prac.qNum === 0) loadPracticeQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==================== TEACHER HOST CONTROLLER ==================== */
+    async function hostOpenRoom() {
+      if (!state.fbReady || !currentUser) {
+        showToast('กรุณาตรวจสอบการเชื่อมต่อออนไลน์ก่อนเปิดห้องสอบ', 'warning');
+        return;
+      }
+      const source = document.getElementById('host-source-select').value;
+      const qCount = Math.min(20, Math.max(5, parseInt(document.getElementById('host-qcount-input').value, 10) || 8));
+      const timePerQ = parseInt(document.getElementById('host-time-select').value, 10) || 20;
+      const scoring = document.getElementById('host-scoring-select').value;
+
+      let questions = [];
+      let title = 'แบบทดสอบแฟกทอเรียลออนไลน์';
+      if (source === 'custom') {
+        if (state.customExam.length === 0) { showToast('ยังไม่มีข้อสอบในแท็บ 2 กรุณาเพิ่มข้อสอบก่อน', 'warning'); return; }
+        questions = state.settings.shuffleQuestions ? shuffle(state.customExam) : [...state.customExam];
+        title = 'ข้อสอบแฟกทอเรียลจากครู';
+      } else {
+        const sub = source.replace('auto-', '');
+        for (let i = 0; i < qCount; i++) questions.push(generateAutoQuestion(sub));
+        title = { mixed: 'สอบวัดความรู้แฟกทอเรียล (รวมทุกเรื่อง)', basic: 'สอบแฟกทอเรียลพื้นฐาน', fraction: 'สอบการตัดทอนเศษส่วนแฟกทอเรียล', equation: 'สอบแก้สมการหาค่า n' }[sub];
+      }
+
+      const code = String(rand(100000, 999999));
+      const roomDoc = {
+        code, title, scoring, timePerQ,
+        showSolution: state.settings.showSolution,
+        totalQuestions: questions.length,
+        currentQIndex: 0,
+        status: 'waiting', // waiting | question | reveal | finished
+        qEndsAt: 0,
+        questionsJson: JSON.stringify(questions),
+        createdAt: Date.now()
+      };
+
+      try {
+        await setDoc(pubDoc('liveRooms', code), roomDoc);
+        await setDoc(pubDoc('config', 'activeRoom'), { code, title, status: 'waiting', updatedAt: Date.now() });
+        host.roomCode = code;
+        host.room = roomDoc;
+        host.players = [];
+        attachHostListeners(code);
+        renderHostPanel();
+        SoundFX.correct();
+        showToast(`เปิดห้องรอสอบ รหัส ${code} สำเร็จ!`, 'success');
+      } catch (e) { showToast(`เปิดห้องไม่สำเร็จ: ${e.message}`, 'error'); }
+    }
+
+    function attachHostListeners(code) {
+      if (unsubHostRoom) unsubHostRoom();
+      if (unsubHostPlayers) unsubHostPlayers();
+
+      unsubHostRoom = onSnapshot(pubDoc('liveRooms', code), (snap) => {
+        if (!snap.exists()) return;
+        host.room = snap.data();
+        renderHostPanel();
+      }, (e) => console.warn(e.message));
+
+      unsubHostPlayers = onSnapshot(pubCol('livePlayers'), (snap) => {
+        const arr = [];
+        snap.forEach((d) => { const v = d.data(); if (v.roomCode === code) arr.push({ docId: d.id, ...v }); });
+        arr.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.correct || 0) - (a.correct || 0));
+        host.players = arr;
+        renderHostPanel();
+      }, (e) => console.warn(e.message));
+    }
+
+    async function hostAddDemoBots() {
+      if (!host.roomCode || !state.fbReady || !currentUser) return;
+      const names = [
+        { name: 'น้องกานดา (จำลอง)', cls: 'ม.5/1' },
+        { name: 'น้องภูมิใจ (จำลอง)', cls: 'ม.5/1' },
+        { name: 'น้องต้นกล้า (จำลอง)', cls: 'ม.5/2' },
+        { name: 'น้องพลอยใส (จำลอง)', cls: 'ม.5/2' },
+        { name: 'น้องธันวา (จำลอง)', cls: 'ม.5/3' }
+      ];
+      for (let i = 0; i < names.length; i++) {
+        const pid = `bot-${Date.now()}-${i}`;
+        await setDoc(pubDoc('livePlayers', `${host.roomCode}_${pid}`), {
+          roomCode: host.roomCode, playerId: pid, isBot: true,
+          name: names[i].name, classroom: names[i].cls,
+          score: 0, correct: 0, wrong: 0, answersJson: '{}', updatedAt: Date.now()
+        });
+      }
+      SoundFX.correct();
+      showToast('เพิ่มนักเรียนจำลอง 5 คนเข้าห้องสอบแล้ว!', 'success');
+    }
+
+    async function simulateBotAnswersForCurrentQ() {
+      if (!host.room || host.room.status !== 'question') return;
+      const qs = JSON.parse(host.room.questionsJson || '[]');
+      const q = qs[host.room.currentQIndex];
+      if (!q) return;
+      const bots = host.players.filter((p) => p.isBot);
+      for (const b of bots) {
+        const ansMap = JSON.parse(b.answersJson || '{}');
+        if (ansMap[host.room.currentQIndex]) continue;
+        // 65% chance bot answers correctly
+        const chosen = Math.random() < 0.65 ? q.answer : CHOICE_KEYS[rand(0, 3)];
+        const isCorrect = chosen === q.answer;
+        const pts = isCorrect ? (host.room.scoring === 'knowledge' ? 1 : 100 + rand(10, 50)) : 0;
+        ansMap[host.room.currentQIndex] = { choice: chosen, isCorrect, pts };
+        await setDoc(pubDoc('livePlayers', b.docId), {
+          score: (b.score || 0) + pts,
+          correct: (b.correct || 0) + (isCorrect ? 1 : 0),
+          wrong: (b.wrong || 0) + (isCorrect ? 0 : 1),
+          answersJson: JSON.stringify(ansMap),
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+    }
+
+    async function hostLaunchQuestion(qIndex) {
+      if (!host.roomCode || !host.room) return;
+      const qs = JSON.parse(host.room.questionsJson || '[]');
+      const q = qs[qIndex];
+      if (!q) return;
+      const sec = (q.timeLimit && q.timeLimit > 0) ? q.timeLimit : (host.room.timePerQ || 20);
+      const qEndsAt = Date.now() + sec * 1000;
+
+      await setDoc(pubDoc('liveRooms', host.roomCode), {
+        status: 'question', currentQIndex: qIndex, qEndsAt, qDuration: sec
+      }, { merge: true });
+      await setDoc(pubDoc('config', 'activeRoom'), { status: 'playing', updatedAt: Date.now() }, { merge: true });
+
+      SoundFX.click();
+      startHostQuestionTimer(qEndsAt);
+      setTimeout(() => simulateBotAnswersForCurrentQ(), 1800);
+    }
+
+    function startHostQuestionTimer(qEndsAt) {
+      if (host.timerId) clearInterval(host.timerId);
+      host.timerId = setInterval(() => {
+        if (!host.room || host.room.status !== 'question') { clearInterval(host.timerId); return; }
+        const left = Math.max(0, Math.ceil((qEndsAt - Date.now()) / 1000));
+        const el = document.getElementById('host-live-timer');
+        if (el) el.textContent = `${left}s`;
+        if (left <= 0) {
+          clearInterval(host.timerId);
+          hostRevealAnswer();
+        }
+      }, 250);
+    }
+
+    async function hostRevealAnswer() {
+      if (!host.roomCode || !host.room || host.room.status === 'reveal') return;
+      if (host.timerId) clearInterval(host.timerId);
+      await setDoc(pubDoc('liveRooms', host.roomCode), { status: 'reveal' }, { merge: true });
+      SoundFX.correct();
+    }
+
+    async function hostNextOrFinish() {
+      if (!host.roomCode || !host.room) return;
+      const nextIdx = (host.room.currentQIndex || 0) + 1;
+      if (nextIdx < host.room.totalQuestions) {
+        await hostLaunchQuestion(nextIdx);
+      } else {
+        await setDoc(pubDoc('liveRooms', host.roomCode), { status: 'finished', finishedAt: Date.now() }, { merge: true });
+        await setDoc(pubDoc('config', 'activeRoom'), { status: 'finished', updatedAt: Date.now() }, { merge: true });
+        // Save all students to examResults
+        for (const p of host.players) {
+          const rec = {
+            roomCode: host.room.code,
+            roomTitle: host.room.title,
+            timestamp: Date.now(),
+            name: p.name,
+            classroom: p.classroom || '-',
+            correct: p.correct || 0,
+            wrong: (host.room.totalQuestions || 0) - (p.correct || 0),
+            total: host.room.totalQuestions || 0,
+            score: p.score || 0
+          };
+          await setDoc(pubDoc('examResults', `${host.room.code}_${p.playerId}`), rec);
+        }
+        SoundFX.finish();
+        showToast('จบการสอบแล้ว! แสดง 4 อันดับแรกและบันทึกผลสอบทุกคนเรียบร้อย', 'success');
+      }
+    }
+
+    async function hostCloseRoom() {
+      if (host.timerId) clearInterval(host.timerId);
+      if (unsubHostRoom) unsubHostRoom();
+      if (unsubHostPlayers) unsubHostPlayers();
+      if (host.roomCode && state.fbReady && currentUser) {
+        await setDoc(pubDoc('config', 'activeRoom'), { status: 'closed', updatedAt: Date.now() }, { merge: true });
+      }
+      host.roomCode = null; host.room = null; host.players = [];
+      renderHostPanel();
+    }
+
+    function renderHostPanel() {
+      const setup = document.getElementById('host-setup-card');
+      const active = document.getElementById('host-active-panel');
+      if (!host.roomCode || !host.room) {
+        setup.classList.remove('hidden'); active.classList.add('hidden'); return;
+      }
+      setup.classList.add('hidden'); active.classList.remove('hidden');
+
+      const r = host.room;
+      document.getElementById('host-room-code').textContent = r.code;
+      document.getElementById('host-room-title').textContent = r.title;
+      document.getElementById('host-meta-qcount').textContent = r.totalQuestions;
+      document.getElementById('host-meta-time').textContent = r.timePerQ;
+      document.getElementById('host-meta-players').textContent = host.players.length;
+
+      const sLobby = document.getElementById('host-stage-lobby');
+      const sLive = document.getElementById('host-stage-live');
+      const sFin = document.getElementById('host-stage-finished');
+      const badge = document.getElementById('host-status-badge');
+
+      sLobby.classList.toggle('hidden', r.status !== 'waiting');
+      sLive.classList.toggle('hidden', r.status !== 'question' && r.status !== 'reveal');
+      sFin.classList.toggle('hidden', r.status !== 'finished');
+
+      if (r.status === 'waiting') {
+        badge.textContent = '● ห้องรอสอบ (Lobby)';
+        document.getElementById('host-lobby-count').textContent = host.players.length;
+        const grid = document.getElementById('host-lobby-grid');
+        grid.innerHTML = host.players.length === 0
+          ? `<div class="col-span-full py-8 text-center text-slate-400 text-sm">ยังไม่มีนักเรียนเข้ามารอ • แจ้งรหัส <strong class="font-math text-brand-700">${r.code}</strong> หรือกดเพิ่มนักเรียนจำลองเพื่อทดสอบ</div>`
+          : host.players.map((p) => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800">
+              <span class="truncate">${escapeHtml(p.name)}</span>
+              <button type="button" data-kick="${escapeHtml(p.docId)}" class="kick-btn text-rose-500 hover:text-rose-700 text-xs font-extrabold shrink-0">✕</button>
+            </div>`).join('');
+      } else if (r.status === 'question' || r.status === 'reveal') {
+        badge.textContent = r.status === 'question' ? '● กำลังทำข้อสอบ (นับเวลา)' : '● แสดงเฉลย (รอครูกดข้อถัดไป)';
+        const qs = JSON.parse(r.questionsJson || '[]');
+        const q = qs[r.currentQIndex] || {};
+        document.getElementById('host-live-qnum').textContent = `ข้อที่ ${r.currentQIndex + 1} / ${r.totalQuestions}`;
+        document.getElementById('host-live-qdisplay').innerHTML = formatMathHtml(q.prompt || '');
+
+        // Count answers for this question
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        let answeredTotal = 0;
+        host.players.forEach((p) => {
+          const m = JSON.parse(p.answersJson || '{}');
+          if (m[r.currentQIndex]) {
+            answeredTotal++;
+            const c = m[r.currentQIndex].choice;
+            if (counts[c] !== undefined) counts[c]++;
+          }
+        });
+        document.getElementById('host-live-answered').textContent = `ตอบแล้ว ${answeredTotal} / ${host.players.length} คน`;
+
+        const isReveal = r.status === 'reveal';
+        document.getElementById('host-reveal-now-btn').classList.toggle('hidden', isReveal);
+        const nextBtn = document.getElementById('host-next-q-btn');
+        nextBtn.classList.toggle('hidden', !isReveal);
+        const isLast = (r.currentQIndex + 1) >= r.totalQuestions;
+        nextBtn.textContent = isLast ? '🏆 จบการสอบและแสดง 4 อันดับแรก' : '➡ กดไปข้อถัดไป';
+        document.getElementById('host-pacing-hint').textContent = isReveal
+          ? '✅ แสดงเฉลยสีเขียว/สีแดงบนหน้าจอนักเรียนแล้ว — กดปุ่มด้านขวาเมื่อพร้อมไปต่อ'
+          : '⏳ กำลังนับเวลาถอยหลัง... เมื่อหมดเวลาจะเฉลยอัตโนมัติ หรือครูกดเฉลยทันทีได้';
+
+        if (isReveal) document.getElementById('host-live-timer').textContent = 'หมดเวลา';
+
+        // Render choice bars
+        document.getElementById('host-live-choices-bars').innerHTML = CHOICE_KEYS.map((k) => {
+          const isCorr = k === q.answer;
+          const cnt = counts[k];
+          const pct = host.players.length > 0 ? Math.round((cnt / host.players.length) * 100) : 0;
+          const boxCls = isReveal
+            ? (isCorr ? 'border-emerald-500 bg-emerald-50' : 'border-rose-200 bg-rose-50/40')
+            : 'border-slate-200 bg-white';
+          const barCls = isCorr ? 'bg-emerald-500' : 'bg-rose-400';
+          return `
+            <div class="p-4 rounded-2xl border-2 ${boxCls} space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 font-bold text-slate-900">
+                  <span class="w-8 h-8 rounded-xl ${isReveal && isCorr ? 'bg-emerald-600 text-white' : 'bg-brand-100 text-brand-700'} flex items-center justify-center text-sm">${CHOICE_THAI[k]}</span>
+                  <span>${escapeHtml(q['choice' + k] || '')}</span>
+                </div>
+                ${isReveal ? `<span class="font-math text-xs font-bold ${isCorr ? 'text-emerald-700' : 'text-rose-600'}">${isCorr ? '✓ ถูก' : ''} (${cnt} คน)</span>` : ''}
+              </div>
+              ${isReveal ? `<div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-slate-200"><div class="h-full ${barCls} rounded-full transition-all" style="width:${pct}%"></div></div>` : ''}
+            </div>`;
+        }).join('');
+      } else if (r.status === 'finished') {
+        badge.textContent = '● จบการสอบแล้ว';
+        renderTop4Cards('host-top4-grid', host.players, false);
+      }
+    }
+
+    function renderTop4Cards(containerId, players, darkTheme = true) {
+      const top4 = players.slice(0, 4);
+      const styles = [
+        { medal: '🥇 อันดับ 1', bg: darkTheme ? 'bg-amber-400/20 border-amber-300' : 'bg-amber-50 border-amber-300', badge: 'text-amber-500' },
+        { medal: '🥈 อันดับ 2', bg: darkTheme ? 'bg-slate-300/20 border-slate-300' : 'bg-slate-50 border-slate-300', badge: 'text-slate-400' },
+        { medal: '🥉 อันดับ 3', bg: darkTheme ? 'bg-orange-400/20 border-orange-300' : 'bg-orange-50 border-orange-300', badge: 'text-orange-500' },
+        { medal: '🏅 อันดับ 4', bg: darkTheme ? 'bg-sky-400/20 border-sky-300' : 'bg-sky-50 border-sky-300', badge: 'text-sky-500' }
+      ];
+      document.getElementById(containerId).innerHTML = top4.length === 0
+        ? `<div class="col-span-full text-center py-6 opacity-70">ไม่มีข้อมูลผู้เข้าสอบ</div>`
+        : top4.map((p, i) => `
+          <div class="rounded-2xl border-2 p-4 ${styles[i].bg} space-y-1.5">
+            <div class="text-sm font-extrabold ${styles[i].badge}">${styles[i].medal}</div>
+            <div class="font-extrabold text-lg truncate ${darkTheme ? 'text-white' : 'text-slate-900'}">${escapeHtml(p.name)}</div>
+            <div class="text-xs ${darkTheme ? 'text-indigo-200' : 'text-slate-500'}">${escapeHtml(p.classroom || '-')}</div>
+            <div class="pt-2 flex items-center justify-between border-t ${darkTheme ? 'border-white/15' : 'border-slate-200'}">
+              <span class="text-xs ${darkTheme ? 'text-emerald-300' : 'text-emerald-700'} font-bold">ถูก ${p.correct || 0} ข้อ</span>
+              <span class="font-math text-xl font-extrabold ${darkTheme ? 'text-amber-300' : 'text-brand-700'}">${(p.score || 0).toLocaleString()}</span>
+            </div>
+          </div>`).join('');
+    }
+
+    /* ==================== STUDENT LIVE CONTROLLER ==================== */
+    function showStudentStep(step) {
+      ['join', 'lobby', 'play', 'finished'].forEach((s) => {
+        document.getElementById(`stu-step-${s}`).classList.toggle('hidden', s !== step);
+      });
+    }
+
+    async function studentJoin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('stu-join-error');
+      errEl.classList.add('hidden');
+      if (!state.fbReady || !currentUser) {
+        errEl.textContent = 'ยังไม่ได้เชื่อมต่อระบบออนไลน์ กรุณาแจ้งครูตรวจสอบการเชื่อมต่อ';
+        errEl.classList.remove('hidden'); return;
+      }
+      const name = document.getElementById('stu-name-input').value.trim();
+      const cls = document.getElementById('stu-class-input').value.trim();
+      const code = document.getElementById('stu-room-input').value.trim();
+      if (!name) { errEl.textContent = 'กรุณากรอกชื่อของคุณก่อนเข้าห้องสอบ'; errEl.classList.remove('hidden'); return; }
+      if (code.length !== 6) { errEl.textContent = 'กรุณากรอกรหัสห้องสอบให้ครบ 6 หลัก'; errEl.classList.remove('hidden'); return; }
+
+      try {
+        const snap = await getDoc(pubDoc('liveRooms', code));
+        if (!snap.exists()) { errEl.textContent = `ไม่พบห้องสอบรหัส ${code}`; errEl.classList.remove('hidden'); SoundFX.wrong(); return; }
+        const r = snap.data();
+        if (r.status === 'finished') { errEl.textContent = 'ห้องสอบนี้จบการสอบไปแล้ว'; errEl.classList.remove('hidden'); return; }
+
+        const pid = currentUser.uid + '-' + Math.random().toString(36).slice(2, 6);
+        await setDoc(pubDoc('livePlayers', `${code}_${pid}`), {
+          roomCode: code, playerId: pid, isBot: false,
+          name, classroom: cls || '-',
+          score: 0, correct: 0, wrong: 0, answersJson: '{}', updatedAt: Date.now()
+        });
+
+        stu.roomCode = code; stu.playerId = pid; stu.name = name; stu.classroom = cls || '-';
+        stu.room = r; stu.myAnswers = {};
+
+        document.getElementById('stu-lobby-exam-title').textContent = r.title;
+        document.getElementById('stu-lobby-my-name').textContent = name;
+        document.getElementById('stu-lobby-room-code').textContent = code;
+
+        attachStudentListeners(code);
+        SoundFX.correct();
+        syncStudentViewToRoom(r);
+      } catch (err) {
+        errEl.textContent = `เข้าห้องไม่สำเร็จ: ${err.message}`;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function attachStudentListeners(code) {
+      if (unsubStuRoom) unsubStuRoom();
+      if (unsubStuPlayers) unsubStuPlayers();
+
+      unsubStuRoom = onSnapshot(pubDoc('liveRooms', code), (snap) => {
+        if (!snap.exists()) return;
+        stu.room = snap.data();
+        syncStudentViewToRoom(stu.room);
+      }, (e) => console.warn(e.message));
+
+      unsubStuPlayers = onSnapshot(pubCol('livePlayers'), (snap) => {
+        const arr = [];
+        snap.forEach((d) => { const v = d.data(); if (v.roomCode === code) arr.push({ docId: d.id, ...v }); });
+        arr.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.correct || 0) - (a.correct || 0));
+        stu.players = arr;
+        renderStudentLobbyList();
+        if (stu.room?.status === 'finished') renderStudentFinished();
+      }, (e) => console.warn(e.message));
+    }
+
+    function renderStudentLobbyList() {
+      document.getElementById('stu-lobby-count').textContent = stu.players.length;
+      document.getElementById('stu-lobby-players').innerHTML = stu.players.map((p) => {
+        const isMe = p.playerId === stu.playerId;
+        return `<div class="px-3 py-2.5 rounded-2xl border text-center text-sm font-bold truncate ${isMe ? 'bg-brand-50 border-brand-400 text-brand-800' : 'bg-slate-50 border-slate-200 text-slate-700'}">${escapeHtml(p.name)}</div>`;
+      }).join('');
+    }
+
+    function syncStudentViewToRoom(r) {
+      if (stu.timerId) clearInterval(stu.timerId);
+      if (r.status === 'waiting') {
+        showStudentStep('lobby');
+      } else if (r.status === 'question' || r.status === 'reveal') {
+        showStudentStep('play');
+        renderStudentPlayScreen(r);
+      } else if (r.status === 'finished') {
+        showStudentStep('finished');
+        renderStudentFinished();
+        SoundFX.finish();
+      }
+    }
+
+    function renderStudentPlayScreen(r) {
+      const qs = JSON.parse(r.questionsJson || '[]');
+      const idx = r.currentQIndex || 0;
+      const q = qs[idx];
+      if (!q) return;
+
+      const myAns = stu.myAnswers[idx];
+      const meObj = stu.players.find((p) => p.playerId === stu.playerId);
+      const myScore = meObj ? (meObj.score || 0) : 0;
+
+      document.getElementById('stu-q-num').textContent = `ข้อที่ ${idx + 1} / ${r.totalQuestions}`;
+      document.getElementById('stu-my-score-pill').textContent = `⭐ ${myScore.toLocaleString()} คะแนน`;
+      document.getElementById('stu-question-display').innerHTML = formatMathHtml(q.prompt || '');
+
+      const isReveal = r.status === 'reveal';
+      const banner = document.getElementById('stu-status-banner');
+      const solBox = document.getElementById('stu-solution-box');
+      const waitBanner = document.getElementById('stu-wait-next-banner');
+
+      if (!isReveal) {
+        solBox.classList.add('hidden');
+        waitBanner.classList.add('hidden');
+        if (myAns) {
+          banner.className = 'rounded-2xl p-4 border-2 border-brand-300 bg-brand-50 text-brand-800 text-center font-bold text-sm sm:text-base animate-pop';
+          banner.textContent = '🔒 บันทึกคำตอบแล้ว — รอหมดเวลาเพื่อดูเฉลย';
+        } else {
+          banner.classList.add('hidden');
+        }
+        startStudentTimer(r.qEndsAt, r.qDuration || r.timePerQ || 20);
+      } else {
+        document.getElementById('stu-timer-text').textContent = 'หมดเวลา';
+        document.getElementById('stu-timer-bar').style.width = '0%';
+        waitBanner.classList.remove('hidden');
+
+        if (!myAns) {
+          banner.className = 'rounded-2xl p-4 border-2 border-amber-400 bg-amber-50 text-amber-900 text-center font-bold text-sm sm:text-base animate-pop';
+          banner.textContent = '⏰ หมดเวลา — ไม่ได้เลือกคำตอบ';
+        } else if (myAns.isCorrect) {
+          banner.className = 'rounded-2xl p-4 border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-center font-bold text-sm sm:text-base animate-pop';
+          banner.textContent = `✓ ยอดเยี่ยม! คุณตอบถูกต้อง (+${myAns.pts} คะแนน)`;
+          SoundFX.correct();
+        } else {
+          banner.className = 'rounded-2xl p-4 border-2 border-rose-500 bg-rose-50 text-rose-800 text-center font-bold text-sm sm:text-base animate-pop';
+          banner.textContent = `✗ ตอบผิด — ข้อที่ถูกต้องคือ ${CHOICE_THAI[q.answer]}. ${q['choice' + q.answer]}`;
+          SoundFX.wrong();
+        }
+
+        if (r.showSolution && q.explanation) {
+          document.getElementById('stu-solution-text').textContent = q.explanation;
+          solBox.classList.remove('hidden');
+        } else solBox.classList.add('hidden');
+      }
+
+      // Render 4 Choices with exact Green (Correct) / Red (Wrong Selected) styling on reveal
+      document.getElementById('stu-choices-grid').innerHTML = CHOICE_KEYS.map((k) => {
+        const isSelected = myAns && myAns.choice === k;
+        const isCorrect = k === q.answer;
+        let btnCls = 'border-slate-200 bg-white hover:border-brand-500 hover:bg-brand-50/40 text-slate-900';
+        let badgeCls = 'bg-brand-100 text-brand-700';
+        let tagHtml = '';
+
+        if (!isReveal) {
+          if (isSelected) {
+            btnCls = 'border-brand-600 bg-brand-600 text-white shadow-lg shadow-brand-600/25';
+            badgeCls = 'bg-white text-brand-700';
+            tagHtml = `<span class="ml-auto text-xs font-bold bg-white/20 px-2.5 py-1 rounded-lg">เลือกแล้ว</span>`;
+          } else if (myAns) {
+            btnCls = 'border-slate-200 bg-slate-50 text-slate-400 opacity-60';
+          }
+        } else {
+          // REVEAL PHASE: Correct = Vivid GREEN, Student's Wrong Choice = Vivid RED
+          if (isCorrect) {
+            btnCls = 'border-emerald-600 bg-emerald-600 text-white shadow-lg shadow-emerald-600/30';
+            badgeCls = 'bg-white text-emerald-700';
+            tagHtml = `<span class="ml-auto text-xs font-extrabold bg-white/20 px-2.5 py-1 rounded-lg">✓ คำตอบที่ถูกต้อง</span>`;
+          } else if (isSelected && !isCorrect) {
+            btnCls = 'border-rose-600 bg-rose-600 text-white shadow-lg shadow-rose-600/30';
+            badgeCls = 'bg-white text-rose-700';
+            tagHtml = `<span class="ml-auto text-xs font-extrabold bg-white/20 px-2.5 py-1 rounded-lg">✗ คำตอบที่คุณเลือก (ผิด)</span>`;
+          } else {
+            btnCls = 'border-slate-200 bg-slate-50 text-slate-400 opacity-50';
+          }
+        }
+
+        const disabled = isReveal || !!myAns ? 'disabled' : '';
+        return `
+          <button type="button" data-stu-choice="${k}" ${disabled}
+            class="stu-choice-btn btn-game text-left p-4 sm:p-5 rounded-2xl border-2 flex items-center gap-3.5 ${btnCls}">
+            <span class="w-10 h-10 rounded-xl font-extrabold text-lg flex items-center justify-center shrink-0 ${badgeCls}">${CHOICE_THAI[k]}</span>
+            <span class="font-bold text-base sm:text-lg break-words">${escapeHtml(q['choice' + k] || '')}</span>
+            ${tagHtml}
+          </button>`;
+      }).join('');
+    }
+
+    function startStudentTimer(qEndsAt, totalSec) {
+      stu.lastTickSec = -1;
+      const tick = () => {
+        const leftMs = Math.max(0, qEndsAt - Date.now());
+        const leftSec = Math.ceil(leftMs / 1000);
+        const pct = Math.max(0, Math.min(100, (leftMs / (totalSec * 1000)) * 100));
+        const tEl = document.getElementById('stu-timer-text');
+        const box = document.getElementById('stu-timer-box');
+        const bar = document.getElementById('stu-timer-bar');
+        tEl.textContent = `${leftSec}s`;
+        bar.style.width = `${pct}%`;
+        if (leftSec <= 5 && leftSec > 0) {
+          box.classList.add('text-rose-600', 'bg-rose-50', 'timer-urgent');
+          if (stu.lastTickSec !== leftSec) { stu.lastTickSec = leftSec; SoundFX.tick(); }
+        } else {
+          box.classList.remove('text-rose-600', 'bg-rose-50', 'timer-urgent');
+        }
+      };
+      tick();
+      stu.timerId = setInterval(tick, 200);
+    }
+
+    async function handleStudentChoice(choiceKey) {
+      const r = stu.room;
+      if (!r || r.status !== 'question') return;
+      const idx = r.currentQIndex || 0;
+      if (stu.myAnswers[idx]) return;
+
+      const qs = JSON.parse(r.questionsJson || '[]');
+      const q = qs[idx];
+      const isCorrect = choiceKey === q.answer;
+      const leftSec = Math.max(0, Math.ceil((r.qEndsAt - Date.now()) / 1000));
+      const pts = isCorrect ? (r.scoring === 'knowledge' ? 1 : 100 + leftSec * 5) : 0;
+
+      stu.myAnswers[idx] = { choice: choiceKey, isCorrect, pts };
+      SoundFX.click();
+      renderStudentPlayScreen(r);
+
+      // Update Firestore
+      const me = stu.players.find((p) => p.playerId === stu.playerId);
+      const newScore = (me?.score || 0) + pts;
+      const newCorrect = (me?.correct || 0) + (isCorrect ? 1 : 0);
+      const newWrong = (me?.wrong || 0) + (isCorrect ? 0 : 1);
+      try {
+        await setDoc(pubDoc('livePlayers', `${stu.roomCode}_${stu.playerId}`), {
+          score: newScore, correct: newCorrect, wrong: newWrong,
+          answersJson: JSON.stringify(stu.myAnswers), updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) { console.warn(e.message); }
+    }
+
+    function renderStudentFinished() {
+      renderTop4Cards('stu-top4-grid', stu.players, true);
+      const myRankIdx = stu.players.findIndex((p) => p.playerId === stu.playerId);
+      const me = stu.players[myRankIdx];
+      document.getElementById('stu-my-final-rank').textContent = myRankIdx >= 0 ? `อันดับที่ ${myRankIdx + 1} / ${stu.players.length}` : '-';
+      document.getElementById('stu-my-final-score').textContent = me ? (me.score || 0).toLocaleString() : '0';
+    }
+
+    /* ==================== SUMMARY PAGE (ALL RANKINGS + MY REVIEW) ==================== */
+    function renderSummaryPage() {
+      const sel = document.getElementById('summary-session-select');
+      const rooms = [...new Set(state.allResults.map((r) => r.roomCode))];
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="latest">รอบสอบล่าสุด</option>` + rooms.map((c) => `<option value="${c}">ห้องสอบ ${c}</option>`).join('');
+      if (rooms.includes(prevVal)) sel.value = prevVal;
+
+      let list = [];
+      if (sel.value === 'latest' && stu.players.length > 0) {
+        list = stu.players.map((p) => ({
+          name: p.name, classroom: p.classroom || '-',
+          correct: p.correct || 0, wrong: (stu.room?.totalQuestions || 0) - (p.correct || 0),
+          total: stu.room?.totalQuestions || 0, score: p.score || 0
+        }));
+      } else {
+        const targetRoom = sel.value === 'latest' ? rooms[0] : sel.value;
+        list = state.allResults.filter((r) => !targetRoom || r.roomCode === targetRoom);
+      }
+
+      const q = (document.getElementById('summary-search-input').value || '').trim().toLowerCase();
+      const filtered = list.filter((x) => !q || (x.name || '').toLowerCase().includes(q) || (x.classroom || '').toLowerCase().includes(q));
+
+      const tbody = document.getElementById('summary-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">ยังไม่มีข้อมูลผลสอบ</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map((r, i) => {
+          const rank = i + 1;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank === 4 ? '🏅' : `#${rank}`;
+          const pct = r.total > 0 ? Math.round((r.correct / r.total) * 100) : 0;
+          return `
+            <tr class="${rank <= 4 ? 'bg-amber-50/30' : ''} hover:bg-slate-50">
+              <td class="py-3.5 px-4 text-center font-math font-bold text-base">${medal}</td>
+              <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+              <td class="py-3.5 px-4 text-slate-600">${escapeHtml(r.classroom || '-')}</td>
+              <td class="py-3.5 px-4 text-center font-math text-xs font-bold"><span class="text-emerald-600">${r.correct}</span> / <span class="text-rose-500">${r.wrong}</span></td>
+              <td class="py-3.5 px-4 text-center font-math text-xs font-bold text-slate-700">${pct}%</td>
+              <td class="py-3.5 px-4 text-right font-math font-extrabold text-brand-700 text-base">${(r.score || 0).toLocaleString()}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      // Personal Question Review
+      const revCard = document.getElementById('summary-my-review-card');
+      if (stu.room && Object.keys(stu.myAnswers).length > 0) {
+        const qs = JSON.parse(stu.room.questionsJson || '[]');
+        revCard.classList.remove('hidden');
+        document.getElementById('summary-my-review-badge').textContent = `${qs.length} ข้อ`;
+        document.getElementById('summary-my-review-list').innerHTML = qs.map((item, idx) => {
+          const a = stu.myAnswers[idx];
+          const ok = a && a.isCorrect;
+          const border = ok ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40';
+          return `
+            <div class="p-4 rounded-2xl border-2 ${border} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-slate-900">ข้อ ${idx + 1}: ${formatMathHtml(item.prompt, true)}</div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${ok ? '✓ ถูก' : '✗ ผิด'}</span>
+              </div>
+              <div class="text-xs sm:text-sm flex flex-wrap gap-4">
+                <span>คำตอบของคุณ: <strong class="${ok ? 'text-emerald-700' : 'text-rose-600'}">${a ? `${CHOICE_THAI[a.choice]}. ${escapeHtml(item['choice' + a.choice])}` : 'ไม่ได้ตอบ'}</strong></span>
+                <span>เฉลย: <strong class="text-emerald-700">${CHOICE_THAI[item.answer]}. ${escapeHtml(item['choice' + item.answer])}</strong></span>
+              </div>
+              ${item.explanation ? `<div class="text-xs text-slate-600">💡 ${escapeHtml(item.explanation)}</div>` : ''}
+            </div>`;
+        }).join('');
+      } else {
+        revCard.classList.add('hidden');
+      }
+    }
+
+    /* ==================== SOLO PRACTICE MODE ==================== */
+    function loadPracticeQuestion() {
+      prac.qNum++; prac.locked = false;
+      prac.current = generateAutoQuestion(prac.mode);
+      document.getElementById('prac-q-num').textContent = prac.qNum;
+      document.getElementById('prac-correct').textContent = prac.correct;
+      document.getElementById('prac-wrong').textContent = prac.wrong;
+      document.getElementById('prac-question-display').innerHTML = formatMathHtml(prac.current.prompt);
+      document.getElementById('prac-feedback-box').classList.add('hidden');
+      document.getElementById('prac-choices-grid').innerHTML = CHOICE_KEYS.map((k) => `
+        <button type="button" data-prac-choice="${k}" class="prac-choice-btn btn-game text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-500 flex items-center gap-3 font-bold text-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">${CHOICE_THAI[k]}</span>
+          <span>${escapeHtml(prac.current['choice' + k])}</span>
+        </button>`).join('');
+    }
+
+    function handlePracticeChoice(k) {
+      if (prac.locked) return;
+      prac.locked = true;
+      const isOk = k === prac.current.answer;
+      if (isOk) { prac.correct++; SoundFX.correct(); } else { prac.wrong++; SoundFX.wrong(); }
+      document.getElementById('prac-correct').textContent = prac.correct;
+      document.getElementById('prac-wrong').textContent = prac.wrong;
+
+      document.querySelectorAll('.prac-choice-btn').forEach((b) => {
+        const ck = b.dataset.pracChoice;
+        b.disabled = true;
+        if (ck === prac.current.answer) b.className = 'prac-choice-btn text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-600 text-white flex items-center gap-3 font-bold';
+        else if (ck === k && !isOk) b.className = 'prac-choice-btn text-left p-4 rounded-2xl border-2 border-rose-600 bg-rose-600 text-white flex items-center gap-3 font-bold';
+        else b.className = 'prac-choice-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-400 opacity-50 flex items-center gap-3 font-bold';
+      });
+
+      const fb = document.getElementById('prac-feedback-box');
+      fb.className = `rounded-2xl p-4 border-2 space-y-2 animate-pop ${isOk ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900'}`;
+      document.getElementById('prac-feedback-title').textContent = isOk ? '✓ ถูกต้อง!' : `✗ ไม่ถูกต้อง — เฉลยคือ ${CHOICE_THAI[prac.current.answer]}. ${prac.current['choice' + prac.current.answer]}`;
+      document.getElementById('prac-feedback-exp').textContent = `วิธีคิด: ${prac.current.explanation}`;
+    }
+
+    /* ==================== ADMIN HELPERS (EXAM, RESULTS, SETTINGS, EXPORT) ==================== */
+    async function saveConfigAndExam(msg = 'บันทึกและซิงค์ข้อมูลเรียบร้อยแล้ว') {
+      if (state.fbReady && currentUser) {
+        try {
+          await setDoc(pubDoc('config', 'main'), {
+            settings: state.settings,
+            customExamJson: JSON.stringify(state.customExam),
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch {}
+      }
+      applySettingsUI();
+      renderExamList();
+      showToast(msg, 'success');
+    }
+
+    function applySettingsUI() {
+      document.getElementById('set-default-time').value = state.settings.defaultTime;
+      document.getElementById('set-show-solution').value = String(state.settings.showSolution);
+      document.getElementById('set-shuffle').value = String(state.settings.shuffleQuestions);
+      const pubUrlEl = document.getElementById('set-public-url');
+      if (pubUrlEl) pubUrlEl.value = state.settings.publicShareUrl || '';
+    }
+
+    function renderExamList() {
+      document.getElementById('exam-count-badge').textContent = state.customExam.length;
+      const c = document.getElementById('exam-list-container');
+      if (state.customExam.length === 0) {
+        c.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">ยังไม่มีข้อสอบในชุด กดปุ่ม "โหลดชุดข้อสอบตัวอย่าง" หรือเพิ่มด้านบนได้เลย</div>`;
+        return;
+      }
+      c.innerHTML = state.customExam.map((q, i) => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-bold text-slate-900 text-sm sm:text-base">ข้อ ${i + 1}: ${formatMathHtml(q.prompt, true)}</div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" data-edit-q="${q.id}" class="eq-edit-btn px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">แก้ไข</button>
+              <button type="button" data-del-q="${q.id}" class="eq-del-btn px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">ลบ</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            ${CHOICE_KEYS.map((k) => `<span class="px-2.5 py-1 rounded-lg border ${k === q.answer ? 'bg-emerald-50 border-emerald-400 text-emerald-800 font-bold' : 'bg-white border-slate-200 text-slate-600'}">${CHOICE_THAI[k]}. ${escapeHtml(q['choice' + k])}</span>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+
+    function renderResultsAdmin() {
+      const sel = document.getElementById('res-room-filter');
+      const rooms = [...new Set(state.allResults.map((r) => r.roomCode))];
+      const cur = sel.value;
+      sel.innerHTML = `<option value="all">ทุกรอบการสอบ</option>` + rooms.map((c) => `<option value="${c}">ห้อง ${c}</option>`).join('');
+      if (rooms.includes(cur)) sel.value = cur;
+
+      const q = (document.getElementById('res-search-input').value || '').trim().toLowerCase();
+      const filtered = state.allResults.filter((r) => (sel.value === 'all' || r.roomCode === sel.value) && (!q || (r.name || '').toLowerCase().includes(q) || (r.classroom || '').toLowerCase().includes(q)));
+      document.getElementById('res-total-count').textContent = filtered.length;
+
+      const tbody = document.getElementById('res-table-body');
+      tbody.innerHTML = filtered.length === 0
+        ? `<tr><td colspan="7" class="py-10 text-center text-slate-400">ยังไม่มีข้อมูลผลสอบ</td></tr>`
+        : filtered.map((r) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-math text-xs font-bold text-brand-700">${escapeHtml(r.roomCode)}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(r.classroom || '-')}</td>
+            <td class="py-3 px-4 text-center font-math text-xs font-bold"><span class="text-emerald-600">${r.correct}</span>/<span class="text-rose-500">${r.wrong}</span></td>
+            <td class="py-3 px-4 text-right font-math font-extrabold text-brand-700">${(r.score || 0).toLocaleString()}</td>
+            <td class="py-3 px-4 text-right text-xs text-slate-500">${new Date(r.timestamp).toLocaleString('th-TH', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+            <td class="py-3 px-4 text-center"><button type="button" data-del-res="${r.id}" class="res-del-btn px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">ลบ</button></td>
+          </tr>`).join('');
+    }
+
+    function exportCSV(rows) {
+      if (!rows.length) { showToast('ไม่มีข้อมูลสำหรับส่งออก', 'warning'); return; }
+      const lines = ['อันดับ,รหัสห้อง,ชื่อนักเรียน,ห้องเรียน,ตอบถูก,ตอบผิด,ทั้งหมด,คะแนน'];
+      rows.forEach((r, i) => lines.push([i + 1, r.roomCode || '', r.name, r.classroom || '-', r.correct, r.wrong, r.total, r.score].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `factorial-live-results-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click(); showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
+    }
+
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      ['live', 'exam', 'results', 'settings', 'cloud'].forEach((t) => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+        b.className = b.dataset.tab === tab
+          ? 'admin-tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-sm'
+          : 'admin-tab-btn px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100';
+      });
+    }
+
+    function renderAdminScreen() {
+      document.getElementById('admin-login-box').classList.toggle('hidden', state.adminLoggedIn);
+      document.getElementById('admin-dashboard-box').classList.toggle('hidden', !state.adminLoggedIn);
+      if (state.adminLoggedIn) { switchAdminTab(state.adminTab); renderHostPanel(); renderExamList(); renderResultsAdmin(); applySettingsUI(); }
+    }
+
+    /* ==================== EVENT LISTENERS ==================== */
+    function bindAll() {
+      document.getElementById('brand-logo-btn').addEventListener('click', () => { SoundFX.click(); navigate('home'); });
+      document.getElementById('nav-share-btn').addEventListener('click', openShareModal);
+      document.getElementById('home-share-btn').addEventListener('click', openShareModal);
+      document.getElementById('stu-share-score-btn').addEventListener('click', shareMyScore);
+      document.getElementById('summary-share-btn').addEventListener('click', shareMyScore);
+      document.getElementById('host-share-room-btn').addEventListener('click', openShareModal);
+
+      // Share Modal Events
+      document.getElementById('share-close-btn').addEventListener('click', closeShareModal);
+      document.getElementById('share-include-room-chk').addEventListener('change', updateShareModalUI);
+      document.getElementById('share-copy-room-only-btn').addEventListener('click', () => {
+        const rc = getActiveRoomCodeForShare();
+        if (rc) copyText(rc, `คัดลอกรหัสห้อง ${rc} แล้ว`);
+      });
+      document.getElementById('share-save-url-btn').addEventListener('click', () => {
+        const val = document.getElementById('share-custom-url-input').value.trim();
+        if (val && !/^https?:\/\//i.test(val)) {
+          showToast('กรุณากรอกลิงก์ที่ขึ้นต้นด้วย https://', 'warning');
+          return;
+        }
+        state.settings.publicShareUrl = val;
+        saveConfigAndExam('บันทึกลิงก์เว็บสาธารณะเรียบร้อยแล้ว');
+        updateShareModalUI();
+      });
+      document.getElementById('share-native-btn').addEventListener('click', () => {
+        SoundFX.click();
+        shareViaNativeOrCopy('Factorial Master Live', buildInviteText(), computeShareUrl());
+      });
+      document.getElementById('share-copy-link-btn').addEventListener('click', () => {
+        SoundFX.click();
+        const url = computeShareUrl();
+        if (!url) { showToast('กรุณาวางลิงก์เว็บสาธารณะและกดบันทึกก่อน', 'warning'); return; }
+        copyText(url, 'คัดลอกลิงก์เกมเรียบร้อยแล้ว!');
+      });
+      document.getElementById('share-copy-invite-btn').addEventListener('click', () => {
+        SoundFX.click();
+        copyText(buildInviteText(), 'คัดลอกข้อความเชิญเข้ากลุ่มเรียบร้อยแล้ว!');
+      });
+      document.getElementById('share-qr-expand-btn').addEventListener('click', () => {
+        const url = computeShareUrl();
+        if (!url) { showToast('ยังไม่มีลิงก์สำหรับสร้าง QR Code', 'warning'); return; }
+        SoundFX.click();
+        const rc = getActiveRoomCodeForShare();
+        document.getElementById('qr-fs-room-label').textContent = rc ? `รหัสห้องสอบ: ${rc}` : 'Factorial Master Live';
+        document.getElementById('qr-fs-url').textContent = url;
+        renderShareQRCode('qr-fs-container', url, 260);
+        document.getElementById('qr-fullscreen-modal').classList.remove('hidden');
+      });
+      document.getElementById('qr-fs-close-btn').addEventListener('click', () => {
+        document.getElementById('qr-fullscreen-modal').classList.add('hidden');
+      });
+      document.getElementById('share-qr-download-btn').addEventListener('click', () => {
+        const qrBox = document.getElementById('share-qr-container');
+        const canvas = qrBox.querySelector('canvas');
+        const img = qrBox.querySelector('img');
+        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+        if (!dataUrl) { showToast('ยังไม่มีรูป QR Code สำหรับบันทึก', 'warning'); return; }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `factorial-master-qr${getActiveRoomCodeForShare() ? '-' + getActiveRoomCodeForShare() : ''}.png`;
+        a.click();
+        showToast('บันทึกรูป QR Code เรียบร้อยแล้ว', 'success');
+      });
+      document.getElementById('share-dl-html-btn').addEventListener('click', () => {
+        SoundFX.click();
+        downloadIndexHtmlFile();
+      });
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        const on = SoundFX.toggle();
+        document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = on ? 'เปิดเสียง' : 'ปิดเสียง';
+      });
+      document.getElementById('nav-summary-btn').addEventListener('click', () => { SoundFX.click(); navigate('summary'); });
+      document.getElementById('nav-admin-btn').addEventListener('click', () => { SoundFX.click(); navigate('admin'); });
+
+      // Home
+      document.getElementById('home-join-exam-btn').addEventListener('click', () => { SoundFX.click(); showStudentStep('join'); navigate('student'); });
+      document.getElementById('home-summary-btn').addEventListener('click', () => { SoundFX.click(); navigate('summary'); });
+      document.getElementById('home-practice-btn').addEventListener('click', () => { SoundFX.click(); navigate('practice'); });
+
+      // Student
+      document.getElementById('stu-room-input').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); });
+      document.getElementById('stu-join-form').addEventListener('submit', studentJoin);
+      document.getElementById('stu-join-back-btn').addEventListener('click', () => { SoundFX.click(); navigate('home'); });
+      document.getElementById('stu-leave-lobby-btn').addEventListener('click', () => {
+        SoundFX.click();
+        if (unsubStuRoom) unsubStuRoom();
+        if (unsubStuPlayers) unsubStuPlayers();
+        showStudentStep('join');
+      });
+      document.getElementById('stu-choices-grid').addEventListener('click', (e) => {
+        const b = e.target.closest('.stu-choice-btn');
+        if (b && !b.disabled) handleStudentChoice(b.dataset.stuChoice);
+      });
+      document.getElementById('stu-goto-summary-btn').addEventListener('click', () => { SoundFX.click(); navigate('summary'); });
+      document.getElementById('stu-finish-home-btn').addEventListener('click', () => { SoundFX.click(); navigate('home'); });
+
+      // Summary
+      document.getElementById('summary-session-select').addEventListener('change', renderSummaryPage);
+      document.getElementById('summary-search-input').addEventListener('input', renderSummaryPage);
+      document.getElementById('summary-back-home-btn').addEventListener('click', () => { SoundFX.click(); navigate('home'); });
+
+      // Practice
+      document.getElementById('practice-home-btn').addEventListener('click', () => { SoundFX.click(); navigate('home'); });
+      document.getElementById('practice-mode-tabs').addEventListener('click', (e) => {
+        const b = e.target.closest('.pmode-btn'); if (!b) return;
+        SoundFX.click(); prac.mode = b.dataset.pmode;
+        document.querySelectorAll('.pmode-btn').forEach((x) => {
+          x.className = x.dataset.pmode === prac.mode
+            ? 'pmode-btn py-3.5 px-4 rounded-2xl border-2 border-brand-600 bg-brand-50 text-brand-700 font-bold text-sm'
+            : 'pmode-btn py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm';
+        });
+        loadPracticeQuestion();
+      });
+      document.getElementById('prac-choices-grid').addEventListener('click', (e) => {
+        const b = e.target.closest('.prac-choice-btn'); if (b && !b.disabled) handlePracticeChoice(b.dataset.pracChoice);
+      });
+      document.getElementById('prac-next-btn').addEventListener('click', () => { SoundFX.click(); loadPracticeQuestion(); });
+
+      // Admin Login & Tabs
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (document.getElementById('admin-pwd-input').value === state.settings.adminPassword) {
+          SoundFX.correct(); state.adminLoggedIn = true; document.getElementById('admin-pwd-input').value = '';
+          document.getElementById('admin-login-err').classList.add('hidden'); renderAdminScreen();
+          showToast('เข้าสู่ระบบผู้ดูแลสำเร็จ', 'success');
+        } else { SoundFX.wrong(); document.getElementById('admin-login-err').classList.remove('hidden'); }
+      });
+      document.getElementById('admin-login-back-btn').addEventListener('click', () => { SoundFX.click(); navigate('home'); });
+      document.getElementById('admin-logout-btn').addEventListener('click', () => { SoundFX.click(); state.adminLoggedIn = false; renderAdminScreen(); });
+      document.getElementById('admin-home-btn').addEventListener('click', () => { SoundFX.click(); navigate('home'); });
+      document.getElementById('admin-tabs-bar').addEventListener('click', (e) => {
+        const b = e.target.closest('.admin-tab-btn'); if (b) { SoundFX.click(); switchAdminTab(b.dataset.tab); }
+      });
+
+      // Tab 1: Host
+      document.getElementById('host-open-room-btn').addEventListener('click', () => { SoundFX.click(); hostOpenRoom(); });
+      document.getElementById('host-copy-code-btn').addEventListener('click', () => {
+        SoundFX.click();
+        if (host.roomCode) copyText(host.roomCode, `คัดลอกรหัสห้อง ${host.roomCode} แล้ว`);
+      });
+      document.getElementById('host-copy-link-btn').addEventListener('click', () => {
+        SoundFX.click();
+        const hostName = window.location.hostname || '';
+        const isSandboxPreview = !hostName || /googleusercontent\.com|usercontent\.goog|scf\.usercontent|about:|blob:/i.test(window.location.href);
+        if (isSandboxPreview) {
+          copyText(host.roomCode, `คัดลอกรหัสห้อง ${host.roomCode} ให้แทนแล้ว`);
+          openModal({
+            title: 'ไม่สามารถใช้ลิงก์จากโหมดพรีวิวได้',
+            msg: `คุณกำลังเปิดเกมในหน้าพรีวิว หากส่งลิงก์นี้ไปข้างนอกจะขึ้น 404 ครับ\n\nวิธีแชร์ที่ถูกต้อง:\n1) กดปุ่ม Share (แชร์) มุมขวาบนของกรอบเกม หรือเปิดเกมจากลิงก์ GitHub Pages / Netlify ของคุณ\n2) ส่งลิงก์นั้นพร้อมรหัสห้อง ${host.roomCode} ให้นักเรียนกรอกเข้าห้องครับ`,
+            okText: 'คัดลอกรหัสห้องอีกครั้ง',
+            okClass: 'bg-brand-600 hover:bg-brand-700',
+            onOk: () => copyText(host.roomCode, `คัดลอกรหัสห้อง ${host.roomCode} แล้ว`)
+          });
+          return;
+        }
+        copyText(`${window.location.origin}${window.location.pathname}?room=${host.roomCode}`, 'คัดลอกลิงก์ให้นักเรียนแล้ว');
+      });
+      document.getElementById('host-add-bots-btn').addEventListener('click', () => { SoundFX.click(); hostAddDemoBots(); });
+      document.getElementById('host-close-room-btn').addEventListener('click', () => {
+        SoundFX.click();
+        openModal({ title: 'ปิดห้องสอบนี้?', msg: 'ต้องการปิดห้องสอบปัจจุบันหรือไม่?', onOk: hostCloseRoom });
+      });
+      document.getElementById('host-lobby-grid').addEventListener('click', async (e) => {
+        const b = e.target.closest('.kick-btn'); if (!b) return;
+        SoundFX.click(); try { await deleteDoc(pubDoc('livePlayers', b.dataset.kick)); showToast('นำนักเรียนออกจากห้องแล้ว', 'info'); } catch {}
+      });
+      document.getElementById('host-start-btn').addEventListener('click', () => { SoundFX.click(); hostLaunchQuestion(0); });
+      document.getElementById('host-reveal-now-btn').addEventListener('click', () => { SoundFX.click(); hostRevealAnswer(); });
+      document.getElementById('host-next-q-btn').addEventListener('click', () => { SoundFX.click(); hostNextOrFinish(); });
+      document.getElementById('host-open-summary-btn').addEventListener('click', () => { SoundFX.click(); navigate('summary'); });
+      document.getElementById('host-export-csv-btn').addEventListener('click', () => {
+        SoundFX.click();
+        exportCSV(host.players.map((p) => ({ roomCode: host.roomCode, name: p.name, classroom: p.classroom, correct: p.correct || 0, wrong: (host.room?.totalQuestions || 0) - (p.correct || 0), total: host.room?.totalQuestions || 0, score: p.score || 0 })));
+      });
+      document.getElementById('host-push-sheets-btn').addEventListener('click', async () => {
+        if (!state.sheetsUrl) { showToast('กรุณาตั้งค่า URL Google Sheets ในแท็บ 5 ก่อน', 'warning'); return; }
+        try {
+          const rows = host.players.map((p) => ({ roomCode: host.roomCode, timestamp: Date.now(), name: p.name, classroom: p.classroom, correct: p.correct || 0, wrong: (host.room?.totalQuestions || 0) - (p.correct || 0), total: host.room?.totalQuestions || 0, score: p.score || 0 }));
+          await fetch(state.sheetsUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ rows }) });
+          showToast('ส่งผลสอบไป Google Sheets เรียบร้อยแล้ว!', 'success');
+        } catch (e) { showToast('ส่งข้อมูลไม่สำเร็จ: ' + e.message, 'error'); }
+      });
+
+      // Tab 2: Exam Builder
+      document.getElementById('exam-load-sample-btn').addEventListener('click', () => {
+        SoundFX.click();
+        state.customExam = [...state.customExam, ...SAMPLE_EXAM.map((q, i) => ({ ...q, id: `ex-${Date.now()}-${i}` }))];
+        saveConfigAndExam('โหลดชุดข้อสอบตัวอย่าง 6 ข้อเรียบร้อยแล้ว');
+      });
+      document.getElementById('exam-dl-tpl-btn').addEventListener('click', () => {
+        const csv = 'prompt,choiceA,choiceB,choiceC,choiceD,answer,explanation\n"จงหาค่าของ 6! ÷ 4!","15","20","30","36","C","6! ÷ 4! = 6 × 5 = 30"';
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'factorial-exam-template.csv'; a.click();
+      });
+      document.getElementById('exam-import-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const txt = String(ev.target.result || '').replace(/^\uFEFF/, '');
+            let arr = [];
+            if (file.name.endsWith('.json')) { arr = JSON.parse(txt); }
+            else {
+              const lines = txt.split(/\r?\n/).slice(1);
+              lines.forEach((l, i) => {
+                const c = l.split(',').map((x) => x.replace(/^"|"$/g, '').trim());
+                if (c[0]) arr.push({ id: `imp-${Date.now()}-${i}`, prompt: c[0], choiceA: c[1] || '', choiceB: c[2] || '', choiceC: c[3] || '', choiceD: c[4] || '', answer: (c[5] || 'A').toUpperCase(), explanation: c[6] || '', timeLimit: 0 });
+              });
+            }
+            if (arr.length) { state.customExam = [...state.customExam, ...arr]; saveConfigAndExam(`นำเข้าข้อสอบ ${arr.length} ข้อสำเร็จ`); }
+          } catch (err) { showToast('อ่านไฟล์ไม่สำเร็จ: ' + err.message, 'error'); }
+        };
+        r.readAsText(file, 'UTF-8'); e.target.value = '';
+      });
+      document.getElementById('math-sym-bar').addEventListener('click', (e) => {
+        const b = e.target.closest('.sym-btn'); if (!b) return;
+        const ta = document.getElementById('eq-prompt');
+        const s = ta.selectionStart ?? ta.value.length;
+        ta.value = ta.value.slice(0, s) + b.dataset.sym + ta.value.slice(s);
+        ta.focus();
+      });
+      document.getElementById('exam-cancel-edit-btn').addEventListener('click', () => {
+        state.editingExamId = null; document.getElementById('exam-form').reset();
+        document.getElementById('exam-form-title').textContent = '➕ เพิ่มข้อสอบใหม่ (ปรนัย 4 ตัวเลือก)';
+        document.getElementById('exam-cancel-edit-btn').classList.add('hidden');
+      });
+      document.getElementById('exam-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const prompt = document.getElementById('eq-prompt').value.trim();
+        const cA = document.getElementById('eq-cA').value.trim(), cB = document.getElementById('eq-cB').value.trim(), cC = document.getElementById('eq-cC').value.trim(), cD = document.getElementById('eq-cD').value.trim();
+        if (!prompt || !cA || !cB || !cC || !cD) { showToast('กรุณากรอกโจทย์และตัวเลือกให้ครบทั้ง 4 ข้อ', 'warning'); return; }
+        const ans = document.querySelector('input[name="eq-ans"]:checked')?.value || 'A';
+        const obj = { id: state.editingExamId || `q-${Date.now()}`, prompt, choiceA: cA, choiceB: cB, choiceC: cC, choiceD: cD, answer: ans, explanation: document.getElementById('eq-exp').value.trim(), timeLimit: parseInt(document.getElementById('eq-time').value, 10) || 0 };
+        if (state.editingExamId) state.customExam = state.customExam.map((x) => x.id === state.editingExamId ? obj : x);
+        else state.customExam = [...state.customExam, obj];
+        state.editingExamId = null; document.getElementById('exam-form').reset();
+        document.getElementById('exam-form-title').textContent = '➕ เพิ่มข้อสอบใหม่ (ปรนัย 4 ตัวเลือก)';
+        document.getElementById('exam-cancel-edit-btn').classList.add('hidden');
+        saveConfigAndExam('บันทึกข้อสอบเรียบร้อยแล้ว');
+      });
+      document.getElementById('exam-list-container').addEventListener('click', (e) => {
+        const eb = e.target.closest('.eq-edit-btn');
+        if (eb) {
+          const q = state.customExam.find((x) => x.id === eb.dataset.editQ); if (!q) return;
+          state.editingExamId = q.id;
+          document.getElementById('exam-form-title').textContent = '✏️ แก้ไขข้อสอบ';
+          document.getElementById('exam-cancel-edit-btn').classList.remove('hidden');
+          document.getElementById('eq-prompt').value = q.prompt;
+          document.getElementById('eq-cA').value = q.choiceA; document.getElementById('eq-cB').value = q.choiceB;
+          document.getElementById('eq-cC').value = q.choiceC; document.getElementById('eq-cD').value = q.choiceD;
+          document.getElementById('eq-exp').value = q.explanation || ''; document.getElementById('eq-time').value = q.timeLimit || '';
+          const r = document.querySelector(`input[name="eq-ans"][value="${q.answer}"]`); if (r) r.checked = true;
+          return;
+        }
+        const dbBtn = e.target.closest('.eq-del-btn');
+        if (dbBtn) {
+          const qid = dbBtn.dataset.delQ;
+          openModal({ title: 'ลบข้อสอบข้อนี้?', msg: 'ต้องการลบข้อสอบข้อนี้ออกจากชุดหรือไม่?', onOk: () => { state.customExam = state.customExam.filter((x) => x.id !== qid); saveConfigAndExam('ลบข้อสอบแล้ว'); } });
+        }
+      });
+
+      // Tab 3: Results
+      document.getElementById('res-room-filter').addEventListener('change', renderResultsAdmin);
+      document.getElementById('res-search-input').addEventListener('input', renderResultsAdmin);
+      document.getElementById('res-export-csv-btn').addEventListener('click', () => { SoundFX.click(); exportCSV(state.allResults); });
+      document.getElementById('res-clear-all-btn').addEventListener('click', () => {
+        openModal({
+          title: 'ล้างข้อมูลคะแนนทั้งหมด?', msg: 'ต้องการลบประวัติคะแนนทั้งหมดหรือไม่?',
+          onOk: async () => {
+            for (const r of state.allResults) { try { await deleteDoc(pubDoc('examResults', r.id)); } catch {} }
+            showToast('ล้างข้อมูลคะแนนทั้งหมดแล้ว', 'success');
+          }
+        });
+      });
+      document.getElementById('res-table-body').addEventListener('click', (e) => {
+        const b = e.target.closest('.res-del-btn'); if (!b) return;
+        openModal({ title: 'ลบรายการนี้?', msg: 'ต้องการลบคะแนนรายการนี้หรือไม่?', onOk: async () => { await deleteDoc(pubDoc('examResults', b.dataset.delRes)); showToast('ลบรายการแล้ว', 'info'); } });
+      });
+
+      // Tab 4: Settings
+      document.getElementById('settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pwd = document.getElementById('set-new-pwd').value.trim();
+        if (pwd && pwd.length < 4) { showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'warning'); return; }
+        state.settings.defaultTime = Math.min(120, Math.max(10, parseInt(document.getElementById('set-default-time').value, 10) || 20));
+        state.settings.showSolution = document.getElementById('set-show-solution').value === 'true';
+        state.settings.shuffleQuestions = document.getElementById('set-shuffle').value === 'true';
+        state.settings.publicShareUrl = (document.getElementById('set-public-url').value || '').trim();
+        if (pwd) state.settings.adminPassword = pwd;
+        document.getElementById('set-new-pwd').value = '';
+        saveConfigAndExam('บันทึกการตั้งค่าทั้งหมดเรียบร้อยแล้ว');
+      });
+      document.getElementById('set-reset-btn').addEventListener('click', () => {
+        openModal({ title: 'รีเซ็ตการตั้งค่า?', msg: 'ต้องการรีเซ็ตการตั้งค่ากลับเป็นค่าเริ่มต้นหรือไม่?', onOk: () => { state.settings = { ...DEFAULT_SETTINGS }; saveConfigAndExam('รีเซ็ตการตั้งค่าแล้ว'); } });
+      });
+
+      // Tab 5: Cloud & Export
+      document.getElementById('sheets-save-btn').addEventListener('click', () => { state.sheetsUrl = document.getElementById('sheets-url-input').value.trim(); showToast('บันทึก URL Google Sheets แล้ว', 'success'); });
+      document.getElementById('sheets-test-btn').addEventListener('click', async () => {
+        const u = document.getElementById('sheets-url-input').value.trim() || state.sheetsUrl;
+        if (!u) { showToast('กรุณาวาง URL ก่อนทดสอบ', 'warning'); return; }
+        try { const r = await (await fetch(u)).json(); showToast(r.ok ? `เชื่อมต่อสำเร็จ (${r.sheetName})` : 'ไม่สำเร็จ', r.ok ? 'success' : 'error'); }
+        catch (e) { showToast('ทดสอบไม่สำเร็จ: ' + e.message, 'error'); }
+      });
+      document.getElementById('copy-gas-btn').addEventListener('click', () => copyText(GAS_CODE, 'คัดลอกโค้ด Apps Script เรียบร้อยแล้ว'));
+      document.getElementById('apply-fb-btn').addEventListener('click', async () => {
+        const raw = document.getElementById('custom-fb-input').value.trim();
+        try { const parsed = JSON.parse(raw); state.customFbStr = raw; const ok = await initFirebase(parsed); showToast(ok ? 'เชื่อมต่อ Firebase สำเร็จ!' : 'เชื่อมต่อไม่สำเร็จ', ok ? 'success' : 'error'); }
+        catch { showToast('รูปแบบ JSON ไม่ถูกต้อง', 'error'); }
+      });
+      document.getElementById('dl-netlify-btn').addEventListener('click', () => {
+        downloadIndexHtmlFile();
+      });
+
+      // Modal
+      document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-ok-btn').addEventListener('click', () => { const cb = modalCb; closeModal(); if (cb) cb(); });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      INITIAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      bindAll();
+      if (state.sheetsUrl) document.getElementById('sheets-url-input').value = state.sheetsUrl;
+      if (state.customFbStr) document.getElementById('custom-fb-input').value = state.customFbStr;
+      await initFirebase();
+
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam && /^\d{6}$/.test(roomParam.trim())) {
+        document.getElementById('stu-room-input').value = roomParam.trim();
+        showStudentStep('join');
+        navigate('student');
+      }
+    });
+  </script>
+</body>
+</html>
+```
