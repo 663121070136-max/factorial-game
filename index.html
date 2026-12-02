@@ -119,10 +119,6 @@
       </button>
 
       <nav class="flex items-center gap-1.5 flex-wrap">
-        <button id="nav-share-btn" type="button" class="btn-game px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition-colors flex items-center gap-1">
-          <span>📤</span>
-          <span>แชร์เกม</span>
-        </button>
         <button id="sound-toggle-btn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5" title="เปิด/ปิดเสียงเอฟเฟกต์">
           <span id="sound-icon">🔊</span>
           <span id="sound-label" class="hidden sm:inline">เปิดเสียง</span>
@@ -167,16 +163,11 @@
           </div>
 
           <!-- Primary CTA -->
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <div class="pt-2">
             <button id="home-join-exam-btn" type="button"
-              class="btn-game flex-1 py-4 px-7 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2.5">
+              class="btn-game w-full sm:w-auto sm:min-w-[320px] py-4 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2.5">
               <span>▶</span>
               <span>เริ่มเล่น / เข้าห้องสอบ</span>
-            </button>
-            <button id="home-share-btn" type="button"
-              class="btn-game py-4 px-6 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2">
-              <span>📤</span>
-              <span>แชร์เกม</span>
             </button>
           </div>
         </div>
@@ -485,7 +476,11 @@
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🔐 แผงควบคุมสำหรับครูผู้สอน</h2>
             <p class="text-xs sm:text-sm text-slate-500">ทุกหน้ามีคู่มือแนะนำและคำอธิบายหน้าที่ของแต่ละปุ่มกำกับไว้อย่างชัดเจน</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="admin-share-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-1.5">
+              <span>📤</span>
+              <span>แชร์เกม &amp; QR Code</span>
+            </button>
             <button id="admin-logout-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm">ออกจากระบบ</button>
             <button id="admin-home-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">กลับหน้าแรก</button>
           </div>
@@ -506,7 +501,7 @@
             <div class="font-bold text-sky-950">📘 คู่มือแนะนำการใช้งานหน้านี้ (ควบคุมห้องสอบสด)</div>
             <p class="font-body leading-relaxed">
               1) เลือกชุดข้อสอบ เวลาต่อข้อ และรูปแบบคะแนน แล้วกด <strong>"🚀 เปิดห้องรอสอบ"</strong> →
-              2) ให้นักเรียนกดเข้าห้องสอบจากหน้าแรก (หรือส่งลิงก์/QR Code) →
+              2) ให้นักเรียนกดเข้าห้องสอบจากหน้าแรก (หรือกดปุ่มแชร์เกม/QR Code ด้านบน) →
               3) เมื่อเด็กเข้ามาครบ ให้กด <strong>"▶ เริ่มเกม (ปล่อยข้อที่ 1)"</strong> →
               4) เมื่อหมดเวลา ระบบจะเฉลยสีเขียว/สีแดงอัตโนมัติ จากนั้นครูกด <strong>"➡ กดไปข้อถัดไป"</strong> จนครบทุกข้อและแสดง 4 อันดับแรกครับ
             </p>
@@ -869,7 +864,7 @@
                 <label class="block text-sm font-bold text-slate-800">🔗 ลิงก์เว็บสาธารณะของเกม (สำหรับปุ่มแชร์ &amp; สร้าง QR Code)</label>
                 <input id="set-public-url" type="url" placeholder="https://663121070136-max.github.io/factorial-game/"
                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white font-math text-xs sm:text-sm outline-none" />
-                <p class="text-xs text-slate-600"><strong>หน้าที่:</strong> กำหนดลิงก์หลักของเว็บไซต์เพื่อให้ปุ่ม <strong>📤 แชร์เกม</strong> สร้าง QR Code และข้อความเชิญที่กดเข้าได้จริง</p>
+                <p class="text-xs text-slate-600"><strong>หน้าที่:</strong> กำหนดลิงก์หลักของเว็บไซต์เพื่อให้ปุ่ม <strong>📤 แชร์เกม &amp; QR Code</strong> สร้างคิวอาร์โค้ดและข้อความเชิญที่กดเข้าได้จริง</p>
               </div>
 
               <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
@@ -1192,7 +1187,6 @@ function doPost(e){var ss=SpreadsheetApp.getActiveSpreadsheet();var sh=ss.getShe
             currentUser = (await signInAnonymously(auth)).user;
           }
         } catch (authErr) {
-          // Works seamlessly with Firestore Test Mode even if Anonymous Auth is not enabled
           currentUser = { uid: 'guest-' + Math.random().toString(36).slice(2, 10) };
         }
 
@@ -2265,11 +2259,10 @@ function doPost(e){var ss=SpreadsheetApp.getActiveSpreadsheet();var sh=ss.getShe
     /* ==================== EVENT LISTENERS ==================== */
     function bindAll() {
       document.getElementById('brand-logo-btn').addEventListener('click', () => { SoundFX.click(); navigate('home'); });
-      document.getElementById('nav-share-btn').addEventListener('click', openShareModal);
-      document.getElementById('home-share-btn').addEventListener('click', openShareModal);
-      document.getElementById('stu-share-score-btn').addEventListener('click', shareMyScore);
-      document.getElementById('summary-share-btn').addEventListener('click', shareMyScore);
-      document.getElementById('host-share-room-btn').addEventListener('click', openShareModal);
+      document.getElementById('admin-share-btn')?.addEventListener('click', openShareModal);
+      document.getElementById('stu-share-score-btn')?.addEventListener('click', shareMyScore);
+      document.getElementById('summary-share-btn')?.addEventListener('click', shareMyScore);
+      document.getElementById('host-share-room-btn')?.addEventListener('click', openShareModal);
 
       // Share Modal Events
       document.getElementById('share-close-btn').addEventListener('click', closeShareModal);
